@@ -87,7 +87,7 @@ export default function AppMockup({
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const [groupOpen, setGroupOpen] = useState(true)
-  const [workbench, setWorkbench] = useState(false)
+  const [workbench, setWorkbench] = useState(true)
   const [customize, setCustomize] = useState(false)
   const [more, setMore] = useState(false)
   const [opacity, setOpacity] = useState(60)
@@ -1228,17 +1228,35 @@ export default function AppMockup({
                     <div
                       role="tablist"
                       aria-label={d('workbench.panelAria')}
-                      className="flex min-w-0 flex-1 items-center gap-1"
+                      className="flex min-w-0 flex-1 flex-wrap items-center gap-1"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected="true"
-                        className={`md-focus flex h-9 min-w-0 items-center gap-2 rounded-md3-sm border px-2.5 text-ui-xs ${isVibe ? 'border-white/15 bg-white/15 text-white' : 'border-dark-onSurfaceVariant/10 bg-dark-surface text-dark-onSurface'}`}
+                        className={`md-focus flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md3-sm border px-1.5 text-ui-xs ${isVibe ? 'border-white/15 bg-white/15 text-white' : 'border-dark-onSurfaceVariant/10 bg-dark-surface text-dark-onSurface'}`}
                       >
                         <I name="folder-open" size={14} />
                         {d('workbench.tabFiles')}
                       </button>
+                      {[
+                        ['workbench.tabOutline', 'layers'],
+                        ['workbench.tabSideChat', 'message-square'],
+                        ['workbench.tabGit', 'git-branch'],
+                        ['workbench.tabBrowser', 'globe'],
+                      ].map(([label, icon]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          role="tab"
+                          aria-selected="false"
+                          onClick={localOnly}
+                          className={`md-focus flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md3-sm border px-1.5 text-ui-xs ${isVibe ? 'border-white/10 text-white/60' : 'border-transparent text-dark-onSurfaceVariant hover:bg-dark-surfaceContainerHigh'}`}
+                        >
+                          <I name={icon} size={14} />
+                          {d(label)}
+                        </button>
+                      ))}
                     </div>
                     {iconButton('plus', d('workbench.addMenu'), localOnly, 15)}
                     {iconButton(
@@ -1249,7 +1267,7 @@ export default function AppMockup({
                     )}
                   </div>
                   <div className="flex h-full min-h-0">
-                    <div className="h-full w-[36%] min-w-[128px] max-w-64 overflow-y-auto border-r border-dark-onSurfaceVariant/10">
+                    <div className="h-full w-[32%] min-w-[112px] max-w-56 overflow-y-auto border-r border-dark-onSurfaceVariant/10">
                       <div className="py-1">
                         <div className="flex items-center justify-between px-2 mb-2">
                           <span className="text-xs text-dark-onSurfaceVariant/50 truncate flex-1">

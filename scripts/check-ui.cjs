@@ -232,8 +232,10 @@ async function main() {
   pass(
     'Recall prevents draft overwrite; default file preservation; restores original draft, independent attachment and Plan, input focus',
   )
-  await click('.product-demo [aria-label="切换工作台面板"]')
+  // 工作台默认展开（演示 4.3.0 的新面板）：先确认已存在，再点一次确认能收起
   assert.ok(await run(`!!document.querySelector('.desktop-workbench')`))
+  await click('.product-demo [aria-label="切换工作台面板"]')
+  assert.equal(await run(`!!document.querySelector('.desktop-workbench')`), false)
   await click('.desktop-sidebar nav > button:first-child')
   assert.equal(
     await run(

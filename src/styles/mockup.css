@@ -131,7 +131,7 @@
   background: rgb(0 0 0 / 0.2);
 }
 .product-demo-window .desktop-workbench {
-  width: 460px;
+  width: 400px;
   min-width: 300px;
   flex-shrink: 0;
 }
@@ -257,7 +257,7 @@
     position: absolute;
     inset: 0 0 0 auto;
     z-index: 40;
-    width: min(460px, 92%);
+    width: min(400px, 92%);
     box-shadow: var(--md-shadow-3);
   }
   .product-demo-window .vibe-workbench-panel {
@@ -344,3 +344,6 @@
   cursor: pointer;
   font: inherit;
 }
+
+.product-demo-window .workbench-panel [role="tablist"] { scrollbar-width: none; }
+.product-demo-window .workbench-panel [role="tablist"]::-webkit-scrollbar { display: none; }
