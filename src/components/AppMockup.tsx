@@ -824,7 +824,7 @@ export default function AppMockup({
     <div
       className="product-demo"
       data-scenario={mode}
-      data-source="ClerkBox 4.1.1"
+      data-source="ClerkBox 4.3.0"
       data-ready={!isVibe || backgroundLoaded || backgroundFailed}
       onCompositionStart={() => {
         composing.current = true
@@ -976,7 +976,7 @@ export default function AppMockup({
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <span className="mr-1 hidden md:block rounded-md3-xs bg-dark-surfaceContainerHigh px-1.5 py-0.5 text-xs text-dark-onSurfaceVariant">
-                    v4.1.1
+                    v4.3.0
                   </span>
                   <button
                     type="button"

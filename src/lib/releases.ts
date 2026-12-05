@@ -1,4 +1,4 @@
-export const PRODUCT_VERSION = '4.1.1'
+export const PRODUCT_VERSION = '4.3.0'
 export const REPO_URL = 'https://github.com/XMZF-vAI/clerkbox'
 export const RELEASE_TAG = `v${PRODUCT_VERSION}`
 export const RELEASES_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
@@ -17,10 +17,10 @@ export const PRODUCT_RELEASE: PublicRelease = {
   tag: RELEASE_TAG,
   url: RELEASES_URL,
   assets: [
-    { platform: 'windows', name: 'ClerkBox-Setup-4.1.1.exe', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-Setup-4.1.1.exe`, bytes: 216009410 },
-    { platform: 'mac-arm', name: 'ClerkBox-4.1.1-arm64.dmg', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.1.1-arm64.dmg`, bytes: 265045703 },
-    { platform: 'mac-intel', name: 'ClerkBox-4.1.1.dmg', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.1.1.dmg`, bytes: 268641292 },
-    { platform: 'linux', name: 'ClerkBox-4.1.1.AppImage', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.1.1.AppImage`, bytes: 277695487 },
+    { platform: 'windows', name: 'ClerkBox-Setup-4.3.0.exe', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-Setup-4.3.0.exe`, bytes: 215946848 },
+    { platform: 'mac-arm', name: 'ClerkBox-4.3.0-arm64.dmg', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.3.0-arm64.dmg`, bytes: 265046927 },
+    { platform: 'mac-intel', name: 'ClerkBox-4.3.0.dmg', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.3.0.dmg`, bytes: 268648427 },
+    { platform: 'linux', name: 'ClerkBox-4.3.0.AppImage', url: `${REPO_URL}/releases/download/${RELEASE_TAG}/ClerkBox-4.3.0.AppImage`, bytes: 277708441 },
   ],
 }
 

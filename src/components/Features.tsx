@@ -162,7 +162,7 @@ export default function Features({ onRecall }: { onRecall: () => void }) {
             alt={t('features.recallImage')}
           />
           <figcaption className="mono">
-            CLERKBOX 4.1.1 / MESSAGE RECALL
+            CLERKBOX 4.3.0 / MESSAGE RECALL
           </figcaption>
         </figure>
       </div>

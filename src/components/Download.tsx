@@ -26,7 +26,7 @@ export default function Download() {
   ]
   return <section className="section download-section" id="download" aria-labelledby="download-title">
     <div className="container">
-      <div className="download-heading"><div><span className="eyebrow">{t('download.eyebrow')}</span><h2 className="section-title" id="download-title">{t('download.title')}</h2><p className="section-intro">{t('download.intro')}</p></div><span className="download-product-version">ClerkBox <strong>4.1.1</strong></span></div>
+      <div className="download-heading"><div><span className="eyebrow">{t('download.eyebrow')}</span><h2 className="section-title" id="download-title">{t('download.title')}</h2><p className="section-intro">{t('download.intro')}</p></div><span className="download-product-version">ClerkBox <strong>4.3.0</strong></span></div>
       <div className={`download-status ${ready ? 'download-status-ready' : 'download-status-pending'}`} role="status">
         <div className="download-status-main"><span className="download-status-dot" aria-hidden="true" /><div><span>{t(ready ? 'download.current' : 'download.pending')}</span> <strong>{release.tag}</strong><p>{t(ready ? 'download.checked' : 'download.pendingNote')}</p></div></div>
         <a href={release.url} target="_blank" rel="noreferrer">{t('download.viewRelease')}<Icon name="arrow-right" size={15} /></a>

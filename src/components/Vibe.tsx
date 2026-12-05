@@ -43,7 +43,7 @@ export default function Vibe({ onExplore }: { onExplore: () => void }) {
             decoding="async"
           />
           <figcaption>
-            <span className="mono">CLERKBOX 4.1.1 / VIBE</span>
+            <span className="mono">CLERKBOX 4.3.0 / VIBE</span>
             <span>{t('vibe.note')}</span>
           </figcaption>
         </figure>

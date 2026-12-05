@@ -1,7 +1,7 @@
 {
   "name": "clerkbox-website",
   "private": true,
-  "version": "4.1.1",
+  "version": "4.3.0",
   "type": "module",
   "description": "ClerkBox 4.1.1 官网 — 本地优先的 AI 桌面工作台 / 中英双语",
   "scripts": {

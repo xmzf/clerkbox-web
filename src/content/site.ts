@@ -1,12 +1,12 @@
 export const siteCopy = {
   zh: {
     meta: {
-      title: 'ClerkBox 4.1.1 — 让想法，在你的桌面发生',
-      description: 'ClerkBox 4.1.1 是开源、本地优先的 AI 桌面工作台。用 VIBE 专注工作、用消息撤回调整方向，也能安全配对浏览器，通过公网继续桌面上的会话与任务。支持 Windows、macOS 与 Linux。',
+      title: 'ClerkBox 4.3.0 — 让想法，在你的桌面发生',
+      description: 'ClerkBox 4.3.0 是开源、本地优先的 AI 桌面工作台。用 VIBE 专注工作、用消息撤回调整方向，也能安全配对浏览器，通过公网继续桌面上的会话与任务。支持 Windows、macOS 与 Linux。',
     },
     header: { skip: '跳到主要内容', product: '工作空间', features: '能力', vibe: 'VIBE', remote: '远程访问', story: '成长故事', start: '开始使用', download: '下载 ClerkBox', github: '查看 GitHub 源码', language: '选择语言', open: '打开导航', close: '关闭导航', nav: '主导航' },
     hero: {
-      badge: 'ClerkBox 4.1.1 · 工作现场，随你延伸', eyebrow: '想法，由此开始', line1: '你的想法。', line2: '都能落地。',
+      badge: 'ClerkBox 4.3.0 · 工作现场，随你延伸', eyebrow: '想法，由此开始', line1: '你的想法。', line2: '都能落地。',
       intro: '一个对话入口，一整个工作现场。让 AI 陪你写作、研究、编码。离开电脑后，也能从浏览器继续桌面上的工作。',
       download: '找到你的版本', explore: '试试工作空间', platforms: 'Windows / macOS / Linux', license: '开源 · Apache-2.0',
       side: '为认真做事的人，留出自在的空间。', demoTitle: '不止对话，进入工作现场。', demoNote: '试着切换模式，或撤回一条示例消息。',
@@ -47,12 +47,12 @@ export const siteCopy = {
   },
   en: {
     meta: {
-      title: 'ClerkBox 4.1.1 — Good ideas belong on your desktop',
-      description: 'ClerkBox 4.1.1 is an open-source, local-first AI desktop workspace. Focus with VIBE, change direction with message recall, and securely pair a browser to continue desktop chats and tasks over the internet. For Windows, macOS and Linux.',
+      title: 'ClerkBox 4.3.0 — Good ideas belong on your desktop',
+      description: 'ClerkBox 4.3.0 is an open-source, local-first AI desktop workspace. Focus with VIBE, change direction with message recall, and securely pair a browser to continue desktop chats and tasks over the internet. For Windows, macOS and Linux.',
     },
     header: { skip: 'Skip to content', product: 'Workspace', features: 'Capabilities', vibe: 'VIBE', remote: 'Remote access', story: 'Our story', start: 'Get started', download: 'Get ClerkBox', github: 'View source on GitHub', language: 'Choose language', open: 'Open navigation', close: 'Close navigation', nav: 'Main navigation' },
     hero: {
-      badge: 'ClerkBox 4.1.1 · Take your workspace further', eyebrow: 'A PLACE FOR YOUR IDEAS', line1: 'Big ideas.', line2: 'Meet real work.',
+      badge: 'ClerkBox 4.3.0 · Take your workspace further', eyebrow: 'A PLACE FOR YOUR IDEAS', line1: 'Big ideas.', line2: 'Meet real work.',
       intro: 'One conversation. A whole workspace. Write, research and build with an AI partner. Step away from your computer and pick up the same work in a browser.',
       download: 'Find your download', explore: 'Explore the workspace', platforms: 'Windows / macOS / Linux', license: 'Open source · Apache-2.0', side: 'A little more room to do your best work.',
       demoTitle: 'Go from a conversation to a working space.', demoNote: 'Switch the mode, or try recalling a sample message.',
