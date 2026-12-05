@@ -3,7 +3,7 @@ export const storyCopy = {
     eyebrow: '04 / 一点一点，长成现在',
     title: '从一个念头，\n到一个工作现场。',
     intro:
-      '2026 年 5 月立项。想法先有了，代码慢慢跟上。从最早的源码快照，到 4.1.1 的公网连接，工作现场一点点延伸，每一次变化，都有来处。',
+      '2026 年 5 月立项。想法先有了，代码慢慢跟上。从最早的源码快照，到 4.1.1 的公网连接，再到 4.3.0 的完整工作现场，每一次变化，都有来处。',
     origin: '立项时间由项目发起者补充；其余节点据公开 Git 记录整理。',
     source: '查看提交记录',
     expand: '展开这个阶段的记录',
@@ -33,7 +33,12 @@ export const storyCopy = {
     remoteTitle: '4.1.1，工作不止在桌面。',
     remoteBody: '早期的局域网 WebUI，走到了固定的公网入口。浏览器先配对、桌面再批准，接入完整工作台，切换全部会话、目录与设置。4.1.1 继续修复大量历史记录下的启动和断线恢复，让远程连接更稳。',
     remoteEvidence: '完整工作台 → 持久设备配对与共享设置 → 批量历史恢复',
-    release: '阅读 4.1.1 发布记录',
+    parityTitle: '4.3.0，把工作现场补齐。',
+    parityBody:
+      '会话可以分叉、归档和搜索；选中一段话就能在旁边追问，再决定要不要把结论批注回主对话。每个任务可以有自己的 Git 工作目录，定时任务支持一次性与固定间隔。浏览器按设备预览并导出，插件包、会话钩子、文档工具与 SSH / WSL 工作区一起到位。',
+    parityEvidence:
+      '分叉 / 归档 / 搜索 → 划词侧聊与批注 → 每任务 worktree → 一次性与间隔定时 → 设备预览导出 → 插件包与会话钩子 → 文档工具 → SSH / WSL',
+    release: '阅读发布记录',
     closing: '还在继续。下一次改进，也会留下记录。',
     log: '浏览完整 Git 历史',
   },
@@ -41,7 +46,7 @@ export const storyCopy = {
     eyebrow: '04 / BUILT, ONE STEP AT A TIME',
     title: 'An idea became\na place to work.',
     intro:
-      'Started in May 2026. The idea came first; the code followed. From the earliest source snapshot to public remote access in 4.1.1, the workspace grew one traceable change at a time.',
+      'Started in May 2026. The idea came first; the code followed. From the earliest source snapshot to public remote access in 4.1.1 and the completed workspace in 4.3.0, every change left a trace.',
     origin:
       'The founder supplied the May start date. Other milestones come from public Git history.',
     source: 'View commit',
@@ -74,7 +79,12 @@ export const storyCopy = {
     remoteTitle: '4.1.1. Your work goes further.',
     remoteBody: 'The early LAN WebUI grew into a fixed public address. Pair in the browser, approve on the desktop, then use the full workbench with all conversations, folders and settings. Version 4.1.1 improves startup and reconnection with large conversation histories.',
     remoteEvidence: 'Full workbench → persistent device pairing and shared settings → batched history recovery',
-    release: 'Read the 4.1.1 release notes',
+    parityTitle: '4.3.0. The workspace, completed.',
+    parityBody:
+      'Conversations fork, archive and search. Select a passage to ask about it on the side, then decide whether the conclusion becomes an annotation on the main thread. Every task can get its own Git worktree, and scheduled tasks run once or on an interval. The browser previews devices and exports, and plugin bundles, session hooks, document tools and SSH / WSL workspaces arrive together.',
+    parityEvidence:
+      'Fork / archive / search → selection side-chat and annotations → per-task worktrees → one-off and interval schedules → device preview and export → plugin bundles and session hooks → document tools → SSH / WSL',
+    release: 'Read the release notes',
     closing:
       'Still being built. The next improvement will leave a record, too.',
     log: 'Browse the full Git history',

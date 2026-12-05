@@ -87,7 +87,7 @@ export default function AppMockup({
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const [groupOpen, setGroupOpen] = useState(true)
-  const [workbench, setWorkbench] = useState(true)
+  const [workbench, setWorkbench] = useState(false)
   const [customize, setCustomize] = useState(false)
   const [more, setMore] = useState(false)
   const [opacity, setOpacity] = useState(60)
@@ -414,14 +414,37 @@ export default function AppMockup({
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              aria-label={d('common.close')}
-              onClick={() => setDrawer(false)}
-              className="md-focus hidden max-md:flex w-11 h-11 -mr-1 shrink-0 items-center justify-center rounded-md3-sm hover:bg-dark-surfaceContainerHigh transition-colors text-dark-onSurfaceVariant"
-            >
-              <I name="x" size={18} />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div
+                role="radiogroup"
+                aria-label={d('interfaceMode.toggleAria')}
+                className="inline-flex items-center gap-0.5 rounded-md3-sm border border-dark-onSurfaceVariant/10 bg-dark-surfaceContainer/50 p-0.5"
+              >
+                {[false, true].map((value) => (
+                  <button
+                    key={String(value)}
+                    type="button"
+                    role="radio"
+                    aria-checked={general === value}
+                    tabIndex={general === value ? 0 : -1}
+                    aria-label={d(`interfaceMode.${value ? 'general' : 'coding'}`)}
+                    title={d(`interfaceMode.${value ? 'general' : 'coding'}`)}
+                    onClick={() => setGeneral(value)}
+                    className={`md-focus flex h-7 w-7 min-w-7 items-center justify-center rounded-md3-xs border transition-colors duration-200 ${general === value ? 'border-dark-onSurfaceVariant/10 bg-dark-surfaceBright text-dark-onSurface shadow-elevation-1' : 'border-transparent text-dark-onSurfaceVariant hover:bg-dark-surfaceContainerHigh hover:text-dark-onSurface'}`}
+                  >
+                    <I name={value ? 'briefcase' : 'square-terminal'} size={15} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-label={d('common.close')}
+                onClick={() => setDrawer(false)}
+                className="md-focus hidden max-md:flex w-11 h-11 -mr-1 shrink-0 items-center justify-center rounded-md3-sm hover:bg-dark-surfaceContainerHigh transition-colors text-dark-onSurfaceVariant"
+              >
+                <I name="x" size={18} />
+              </button>
+            </div>
           </div>
           <nav
             aria-label={d('shell.workspace')}
@@ -457,39 +480,6 @@ export default function AppMockup({
                 Ctrl+K
               </kbd>
             </button>
-            <div
-              role="radiogroup"
-              aria-label={d('interfaceMode.toggleAria')}
-              className="mb-2 grid grid-cols-2 gap-1 rounded-md3-md border border-dark-onSurfaceVariant/10 bg-dark-surfaceContainer/50 p-1"
-            >
-              {[false, true].map((value) => (
-                <button
-                  key={String(value)}
-                  type="button"
-                  role="radio"
-                  aria-checked={general === value}
-                  tabIndex={general === value ? 0 : -1}
-                  onClick={() => setGeneral(value)}
-                  onKeyDown={(event) => {
-                    if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
-                      event.preventDefault()
-                      setGeneral(!value)
-                      ;(
-                        event.currentTarget.parentElement?.children[
-                          value ? 0 : 1
-                        ] as HTMLElement
-                      )?.focus()
-                    }
-                  }}
-                  className={`md-focus flex min-h-8 items-center justify-center gap-2 rounded-md3-sm border px-2 py-1 max-md:min-h-11 transition-colors duration-200 ${general === value ? 'border-dark-onSurfaceVariant/10 bg-dark-surfaceBright text-dark-onSurface shadow-elevation-1' : 'border-transparent text-dark-onSurfaceVariant hover:bg-dark-surfaceContainerHigh hover:text-dark-onSurface'}`}
-                >
-                  <I name={value ? 'briefcase' : 'square-terminal'} size={14} />
-                  <span className="text-ui-xs font-medium whitespace-nowrap">
-                    {d(`interfaceMode.${value ? 'general' : 'coding'}`)}
-                  </span>
-                </button>
-              ))}
-            </div>
             {navButton('store', d('sidebar.skills'))}
             {navButton('calendar-clock', d('scheduledTasks.title'))}
           </nav>
