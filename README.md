@@ -24,7 +24,7 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-构建依次执行全项目 TypeScript 检查、中英文翻译键与空值检查、Release 解析检查和生产打包，产物位于 `dist/`。也可单独运行 `npm run check:i18n` 和 `npm run check:releases`。
+构建依次执行全项目 TypeScript 检查、中英文翻译键与空值检查、Release 解析检查、生产打包与中文首页预渲染，产物位于 `dist/`。也可单独运行 `npm run check:i18n` 和 `npm run check:releases`。
 
 启动站点后运行 `npm run check:ui`，验证 VIBE、撤回、草稿、焦点、时间轴、真实下载状态和离线展示等浏览器行为。检查工具复用相邻桌面项目安装的 Electron；也可通过 `CLERKBOX_DESKTOP_PACKAGE` 指定桌面 `package.json`，通过 `SITE_TEST_URL` 指定测试地址（默认 `http://127.0.0.1:5180/`）。使用临时浏览器资料，不读取用户应用数据，报告写入系统临时目录。性能测量和棘轮命令见 `perf/bench/README.md`。
 
@@ -49,6 +49,6 @@ npm run preview -- --host 127.0.0.1
 
 ## 部署
 
-将 `npm run build` 生成的 `dist/` 发布到静态站点托管服务。当前源码未指定托管平台或域名，资源以站点根路径 `/` 为基准。配置正式域名后，可将 `index.html` 中的分享图地址改为完整的 HTTPS URL，并补充 canonical；`public/social-card.png` 已提供 1200 × 630 分享图。
+将 `npm run build` 生成的 `dist/` 发布到静态站点托管服务，正式地址为 `https://clerkbox.xmzf.space/`。索引、分享和结构化数据使用正式域名。站点迁移时需一并更新 `index.html`、`src/prerender.tsx` 和 `public/` 下的 `robots.txt`、`sitemap.xml`、`llms.txt`。
 
 桌面应用源码及许可证见 [ClerkBox](https://github.com/XMZF-vAI/clerkbox)。

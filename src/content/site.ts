@@ -1,8 +1,8 @@
 export const siteCopy = {
   zh: {
     meta: {
-      title: 'ClerkBox 4.3.0 — 让想法，在你的桌面发生',
-      description: 'ClerkBox 4.3.0 是开源、本地优先的 AI 桌面工作台。用 VIBE 专注工作、用消息撤回调整方向，也能安全配对浏览器，通过公网继续桌面上的会话与任务。支持 Windows、macOS 与 Linux。',
+      title: 'ClerkBox · 开源本地优先 AI 桌面工作台',
+      description: 'ClerkBox 是开源、本地优先的 AI 桌面工作台。与 AI 协作处理本地文件，连接云端 API 或本地模型，并通过配对浏览器继续桌面任务。支持 Windows、macOS 和 Linux。',
     },
     header: { skip: '跳到主要内容', product: '工作空间', features: '能力', vibe: 'VIBE', remote: '远程访问', story: '成长故事', start: '开始使用', download: '下载 ClerkBox', github: '查看 GitHub 源码', language: '选择语言', open: '打开导航', close: '关闭导航', nav: '主导航' },
     hero: {
@@ -47,8 +47,8 @@ export const siteCopy = {
   },
   en: {
     meta: {
-      title: 'ClerkBox 4.3.0 — Good ideas belong on your desktop',
-      description: 'ClerkBox 4.3.0 is an open-source, local-first AI desktop workspace. Focus with VIBE, change direction with message recall, and securely pair a browser to continue desktop chats and tasks over the internet. For Windows, macOS and Linux.',
+      title: 'ClerkBox · Open-source, local-first AI workspace',
+      description: 'ClerkBox is a local-first AI desktop workspace for Windows, macOS and Linux. Work with local files and your choice of AI models, and continue tasks in a paired browser.',
     },
     header: { skip: 'Skip to content', product: 'Workspace', features: 'Capabilities', vibe: 'VIBE', remote: 'Remote access', story: 'Our story', start: 'Get started', download: 'Get ClerkBox', github: 'View source on GitHub', language: 'Choose language', open: 'Open navigation', close: 'Close navigation', nav: 'Main navigation' },
     hero: {
