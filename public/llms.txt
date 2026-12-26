@@ -1,0 +1,18 @@
+# ClerkBox
+
+> ClerkBox 是 XMZF vAI 的开源、本地优先 AI 桌面工作台，支持 Windows、macOS 和 Linux。ClerkBox is an open-source, local-first AI desktop workspace for writing, research, coding, and working with local files.
+
+会话和工作文件保存在设备上；使用云模型时，请求发送至所选服务商。模型可通过 Joule、自定义 API 或 Ollama 等本地模型服务连接。公网 WebUI 通过浏览器与桌面配对，任务在桌面执行，授权可逐设备撤销。
+
+## 产品与下载 / Product and downloads
+
+- [ClerkBox 官网](https://clerkbox.xmzf.space/): 产品介绍与预设样例驱动的工作台演示，涵盖 VIBE、消息撤回和远程访问。
+- [下载安装包](https://clerkbox.xmzf.space/#download): Windows、macOS 和 Linux 的官方安装入口与源码构建指引。
+- [远程访问](https://clerkbox.xmzf.space/#remote): 浏览器配对、远程继续任务和设备授权说明。
+- [GitHub Releases](https://github.com/XMZF-vAI/clerkbox/releases): Official releases and release notes.
+
+## 官方文档 / Official documentation
+
+- [中文文档与源码](https://github.com/XMZF-vAI/clerkbox#readme): 快速开始、模型配置、源码构建和 Apache-2.0 许可。
+- [English documentation](https://github.com/XMZF-vAI/clerkbox/blob/main/README.en.md): Setup, model providers, and how to build from source.
+- [XMZF vAI](https://xmzf.space/): ClerkBox 所属工作室的官方网站。

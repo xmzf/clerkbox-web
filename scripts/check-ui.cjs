@@ -89,7 +89,7 @@ async function main() {
     },
   })
   w.webContents.setFrameRate(60)
-  w.webContents.on('render-process-gone', (_e, d) => errors.push(d))
+  w.webContents.on('render-process-gone', (_e, d) => { console.error('RENDER_PROCESS_GONE', JSON.stringify(d)); errors.push(d) })
   await w.loadURL(process.env.SITE_TEST_URL || 'http://127.0.0.1:5180/')
   await until('!!document.querySelector(".product-demo textarea")', 'ready')
   await run(

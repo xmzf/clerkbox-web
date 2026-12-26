@@ -21,10 +21,11 @@ function resolve(source: unknown, key: string): string {
 interface I18nContext { lang: Lang; setLang: (lang: Lang) => void; t: (key: string) => string }
 const Context = createContext<I18nContext | null>(null)
 const LANGUAGE_KEY = 'clerkbox-site-lang'
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLanguage] = useState<Lang>(() => {
-    try { return localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'zh' } catch { return 'zh' }
-  })
+export function getSavedLanguage(): Lang {
+  try { return localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'zh' } catch { return 'zh' }
+}
+export function I18nProvider({ children, initialLang = 'zh' }: { children: ReactNode; initialLang?: Lang }) {
+  const [lang, setLanguage] = useState(initialLang)
   const setLang = useCallback((language: Lang) => {
     setLanguage(language)
     try { localStorage.setItem(LANGUAGE_KEY, language) } catch { /* The page works without storage. */ }

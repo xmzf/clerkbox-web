@@ -6,7 +6,7 @@
   "description": "ClerkBox 4.1.1 官网 — 本地优先的 AI 桌面工作台 / 中英双语",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && npm run check:i18n && npm run check:releases && vite build",
+    "build": "tsc --noEmit && npm run check:i18n && npm run check:releases && vite build && node scripts/prerender.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:releases": "node scripts/check-releases.mjs",
     "check:ui": "node scripts/check-ui.cjs",
