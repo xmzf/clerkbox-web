@@ -5,7 +5,7 @@ import { REPO } from './Header'
 
 const WORKFLOWS = ['coding', 'research', 'automate'] as const
 
-export default function Features({ onRecall }: { onRecall: () => void }) {
+export default function Features() {
   const { t, lang } = useI18n()
   const [workflow, setWorkflow] = useState(0)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
@@ -136,33 +136,38 @@ export default function Features({ onRecall }: { onRecall: () => void }) {
       </div>
       <div className="recall-feature">
         <div className="recall-copy">
-          <p className="eyebrow">{t('features.recallLabel')}</p>
-          <h2 className="section-title small">{t('features.recallTitle')}</h2>
-          <p className="section-intro">{t('features.recallDesc')}</p>
+          <p className="eyebrow">{t('features.showcaseLabel')}</p>
+          <h2 className="section-title small">{t('features.showcaseTitle')}</h2>
+          <p className="section-intro">{t('features.showcaseDesc')}</p>
           <ul className="check-list">
             {[1, 2, 3].map((n) => (
               <li key={n}>
                 <Icon name="check" size={16} />
-                {t(`features.recall${n}`)}
+                {t(`features.showcase${n}`)}
               </li>
             ))}
           </ul>
-          <button className="text-link" type="button" onClick={onRecall}>
-            {t('features.recallTry')}
+          <a
+            className="text-link"
+            href={`${REPO}/releases/tag/v4.5.0`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('features.showcaseLink')}
             <Icon name="arrow-right" size={16} />
-          </button>
+          </a>
         </div>
         <figure className="recall-capture">
           <img
-            src={`/product/recall-${lang}.webp?model=deepseek-v4-1-flash`}
+            src={`/product/workspace-${lang}.webp`}
             width="1400"
             height="900"
             loading="lazy"
             decoding="async"
-            alt={t('features.recallImage')}
+            alt={t('features.showcaseImage')}
           />
           <figcaption className="mono">
-            CLERKBOX 4.3.0 / MESSAGE RECALL
+            CLERKBOX 4.5.0 / PROJECTS &amp; KNOWLEDGE
           </figcaption>
         </figure>
       </div>

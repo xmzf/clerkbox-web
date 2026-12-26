@@ -46,11 +46,7 @@ const groups = {
     'search',
     'welcomeEyebrow',
     'welcomeDescription',
-    'browseSkills',
-    'browseSkillsDescription',
     'viewHistory',
-    'viewHistoryDescription',
-    'modelConfigured',
     'workDirectory',
   ],
   sidebar: [
@@ -64,6 +60,19 @@ const groups = {
     'collapseAll',
     'expandAll',
     'deleteSessionAria',
+    'startChat',
+    'plugins',
+    'more',
+  ],
+  project: [
+    'sectionTitle',
+    'newProject',
+    'unclassifiedGroup',
+    'localBadge',
+    'primaryBadge',
+    'newTaskInProject',
+    'moveToProject',
+    'chooseProject',
   ],
   titlebar: [
     'toggleSidebar',
@@ -116,6 +125,17 @@ const groups = {
     'welcomeTitle',
     'welcomeDescription',
     'audioOff',
+    'builtinImage',
+    'forest',
+    'background',
+    'glassTransparency',
+    'glassTransparencyHint',
+    'resetGlass',
+    'audioSource',
+    'audioSilentHint',
+    'audioModeSystem',
+    'openPlayer',
+    'glassHint',
   ],
   workbench: [
     'panelAria',
@@ -152,6 +172,11 @@ const groups = {
     'emptyWelcomeGeneral',
     'attachRemove',
     'taskChipRemove',
+    'harnessMenuLabel',
+    'harnessCodex',
+    'harnessDsh',
+    'addMenuAria',
+    'thinkingLevel',
   ],
 }
 const rewinds = [
@@ -293,6 +318,8 @@ const icons = [
   'arrow-up',
   'arrow-down',
   'corner-down-left',
+  'pin',
+  'mic',
 ]
 const iconNodes = {}
 for (const icon of icons) {

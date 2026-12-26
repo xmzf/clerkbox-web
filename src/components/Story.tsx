@@ -32,6 +32,7 @@ const CHAPTERS = [
   },
   { key: 'remote', date: '2026-11-17', label: '4.1.1 / 2026.11', commits: [], release: 'v4.1.1' },
   { key: 'parity', date: '2026-12-05', label: '4.3.0 / 2026.12', commits: [], release: 'v4.3.0' },
+  { key: 'release45', date: '2026-12-26', label: '4.5.0 / 2026.12', commits: [], release: 'v4.5.0' },
 ] as const
 
 export default function Story() {

@@ -13,10 +13,10 @@ import { useI18n } from './i18n'
 import { Icon } from './components/Icons'
 export default function App() {
   const { t } = useI18n()
-  const [scenario, setScenario] = useState<'work' | 'vibe' | 'recall'>('work')
+  const [scenario, setScenario] = useState<'work' | 'vibe'>('work')
   const [demoRevision, setDemoRevision] = useState(0)
   const demoRef = useRef<HTMLElement>(null)
-  const explore = (next: 'vibe' | 'recall') => {
+  const explore = (next: 'vibe') => {
     setScenario(next)
     setDemoRevision((value) => value + 1)
     demoRef.current?.scrollIntoView({
@@ -58,7 +58,7 @@ export default function App() {
             </div>
           ))}
         </div>
-        <Features onRecall={() => explore('recall')} />
+        <Features />
         <Vibe onExplore={() => explore('vibe')} />
         <Remote />
         <Story />

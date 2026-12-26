@@ -152,7 +152,7 @@ async function main() {
       `!!document.querySelector('.desktop-vibe-background img')?.naturalWidth`,
     ),
   )
-  await click('.product-demo [aria-label="定制"]')
+  await click('.product-demo [aria-label="氛围设置"]')
   assert.equal(
     await run(`document.querySelector('dialog.desktop-customize').open`),
     true,
@@ -183,6 +183,28 @@ async function main() {
   pass(
     'VIBE source background, opacity, native dialog Escape, mode draft preservation',
   )
+  // DeepSeek V4.1 Flash demo with expandable tool traces
+  assert.equal(
+    await run(`document.querySelector('.product-demo .chat-toolbar-model-label')?.textContent.trim()`),
+    'DeepSeek V4.1 Flash',
+  )
+  assert.ok(
+    await run(`document.querySelectorAll('.product-demo [data-tool-trace] button[aria-expanded]').length >= 5`),
+  )
+  await click('.product-demo [data-tool-item="read1"]')
+  assert.equal(
+    await run(`document.querySelector('.product-demo [data-tool-item="read1"]').getAttribute('aria-expanded')`),
+    'true',
+  )
+  assert.ok(
+    await run(`document.querySelector('.product-demo [data-tool-trace]').textContent.includes('src/App.tsx')`),
+  )
+  await click('.product-demo [data-tool-group="explore"]')
+  assert.equal(
+    await run(`document.querySelector('.product-demo [data-tool-group="explore"]').getAttribute('aria-expanded')`),
+    'false',
+  )
+  pass('DeepSeek V4.1 Flash model label and expandable/collapsible tool call traces')
   await click('.product-demo [aria-label="从这条消息撤回"]')
   assert.equal(
     await run(
@@ -370,7 +392,7 @@ async function main() {
       release: document.querySelector('.story-release')?.href,
       copy: document.querySelector('#remote').innerText,
     })`)
-    assert.ok(remote.title.includes('4.3.0'))
+    assert.ok(remote.title.includes('4.5.0'))
     assert.ok(remote.links.includes('https://webui.clerkbox.xmzf.space/'))
     assert.equal(remote.steps, 3)
     assert.equal(remote.boundaries, 3)
@@ -383,9 +405,9 @@ async function main() {
       assert.equal(await run(`(() => { const box=document.querySelector('.remote-address').getBoundingClientRect(); return box.left>=0 && box.right<=innerWidth+1; })()`), true, `Remote ${language}/${width}: gateway address stays visible`)
     }
   }
-  pass('4.3.0 public remote access, pairing steps, device boundaries and release timeline in both languages and widths')
-  const releaseApi = 'https://api.github.com/repos/XMZF-vAI/clerkbox/releases/tags/v4.3.0'
-  const productReleaseUrl = 'https://github.com/XMZF-vAI/clerkbox/releases/tag/v4.3.0'
+  pass('4.5.0 public remote access, pairing steps, device boundaries and release timeline in both languages and widths')
+  const releaseApi = 'https://api.github.com/repos/XMZF-vAI/clerkbox/releases/tags/v4.5.0'
+  const productReleaseUrl = 'https://github.com/XMZF-vAI/clerkbox/releases/tag/v4.5.0'
   const ts = require('typescript')
   const manifestModule = { exports: {} }
   const manifestCode = ts.transpileModule(
@@ -415,11 +437,11 @@ async function main() {
     })`)
     assert.equal(/3\.5(?:\.1)?/.test(download.text), false, name + ': no old release copy')
     assert.equal(download.urls.some(url => /3\.5(?:\.1)?|\/releases\/latest(?:$|[/?#])/.test(url)), false, name + ': no old or latest-release links')
-    assert.deepEqual(download.installers, expectedInstallers, name + ': official installers exactly match the verified 4.3.0 manifest')
+    assert.deepEqual(download.installers, expectedInstallers, name + ': official installers exactly match the verified 4.5.0 manifest')
     assert.equal(download.unavailable, expectedInstallers.length < 4, name + ': missing platforms link to the release page')
     assert.equal(download.blockedState, false, name + ': no API loading or error gate')
     assert.equal(download.pending, !published, name + ': unpublished installers are labelled honestly')
-    assert.equal(download.ready, published, name + ': published 4.3.0 assets are immediately available')
+    assert.equal(download.ready, published, name + ': published 4.5.0 assets are immediately available')
     assert.ok(download.urls.includes(productReleaseUrl), name + ': release notes remain available')
     assert.equal(/正在核对|暂时无法核对|Checking ClerkBox|Unable to check/i.test(download.text), false, name + ': no obsolete API status copy')
     assert.equal(/尚未公开|not public yet/i.test(download.text), !published, name + ': public release copy matches the verified manifest')
@@ -433,10 +455,10 @@ async function main() {
     (_d, cb) => { deniedApiRequests += 1; cb({ cancel: true }) },
   )
   await w.loadURL(process.env.SITE_TEST_URL || 'http://127.0.0.1:5180/')
-  await until(`!!document.querySelector(${JSON.stringify('#download ' + downloadStateSelector)})`, 'verified 4.3.0 download state')
+  await until(`!!document.querySelector(${JSON.stringify('#download ' + downloadStateSelector)})`, 'verified 4.5.0 download state')
   await onlyProductRelease('GitHub API blocked')
   assert.equal(deniedApiRequests, 0, 'static downloads never request the GitHub API')
-  pass('Verified 4.3.0 download state is available with GitHub API requests blocked')
+  pass('Verified 4.5.0 download state is available with GitHub API requests blocked')
   if (!w.webContents.debugger.isAttached()) w.webContents.debugger.attach('1.3')
   await w.webContents.debugger.sendCommand('Page.enable')
   // Install each hostile API response before React starts. A static release
@@ -479,7 +501,7 @@ async function main() {
       await w.webContents.debugger.sendCommand('Page.removeScriptToEvaluateOnNewDocument', { identifier: injection.identifier })
     }
   }
-  pass('API 404, rate limits and obsolete payloads cannot alter verified 4.3.0 download state')
+  pass('API 404, rate limits and obsolete payloads cannot alter verified 4.5.0 download state')
   await w.webContents.debugger.sendCommand('Network.enable')
   await w.webContents.debugger.sendCommand('Network.emulateNetworkConditions', {
     offline: true,

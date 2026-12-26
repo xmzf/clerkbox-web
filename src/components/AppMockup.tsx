@@ -19,8 +19,8 @@ import { DesktopIcon as I } from './DesktopIcon'
 import DesktopThemeWaves from './DesktopThemeWaves'
 import '../styles/desktop-utilities.css'
 
-export type DemoScenario = 'work' | 'vibe' | 'recall'
-const SCENARIOS: DemoScenario[] = ['work', 'vibe', 'recall']
+export type DemoScenario = 'work' | 'vibe'
+const SCENARIOS: DemoScenario[] = ['work', 'vibe']
 type DemoSession = 'homepage' | 'research' | 'new'
 interface ChatFixture {
   draft: string
@@ -57,7 +57,7 @@ function usePreviewDialog(
 }
 
 /**
- * A service-free fixture of ClerkBox 4.1.1's real UI. The JSX class lists below
+ * A service-free fixture of ClerkBox 4.5.0's real UI. The JSX class lists below
  * come from App, Sidebar, TitleBar, ChatInput, MessageItem, MessageList,
  * AssistantTurnStream, VibeControls and RewindDialog in the desktop checkout.
  * sync-desktop-demo.mjs generates their actual Tailwind rules, i18n and icons.
@@ -90,7 +90,15 @@ export default function AppMockup({
   const [workbench, setWorkbench] = useState(false)
   const [customize, setCustomize] = useState(false)
   const [more, setMore] = useState(false)
-  const [opacity, setOpacity] = useState(60)
+  const [glassTransparency, setGlassTransparency] = useState(38)
+  const [vibeTab, setVibeTab] = useState<'background' | 'audio'>('background')
+  const [harness, setHarness] = useState<'default' | 'codex' | 'dsh'>('default')
+  const [effortIndex, setEffortIndex] = useState(0)
+  const [traceGroups, setTraceGroups] = useState<Record<string, boolean>>({
+    explore: true,
+    terminal: false,
+  })
+  const [traceItems, setTraceItems] = useState<Record<string, boolean>>({})
   const [reading, setReading] = useState<'single' | 'slideshow' | 'glass'>(
     'single',
   )
@@ -212,7 +220,9 @@ export default function AppMockup({
       const widths = []
       for (let density = 0; density < 4; density++) {
         copy.dataset.composerDensity = String(density)
-        const children = Array.from(copy.children) as HTMLElement[]
+        const children = (Array.from(copy.children) as HTMLElement[]).filter(
+          (child) => !child.hasAttribute('data-composer-ignore-fit'),
+        )
         const gap = parseFloat(getComputedStyle(copy).columnGap) || 0
         widths.push(
           children.reduce(
@@ -456,7 +466,7 @@ export default function AppMockup({
               className="md-focus w-full flex min-h-10 items-center gap-2.5 px-3 py-2 max-md:min-h-11 rounded-md3-md bg-md-primary text-md-onPrimary hover:bg-md-primary/90 transition-colors text-ui-sm font-medium"
             >
               <I name="plus" size={16} />
-              <span className="flex-1 text-left">{d('sidebar.newChat')}</span>
+              <span className="flex-1 text-left">{d('sidebar.startChat')}</span>
               <kbd
                 className="text-ui-xs font-normal opacity-60 max-md:hidden"
                 aria-hidden="true"
@@ -480,13 +490,24 @@ export default function AppMockup({
                 Ctrl+K
               </kbd>
             </button>
-            {navButton('store', d('sidebar.skills'))}
-            {navButton('calendar-clock', d('scheduledTasks.title'))}
+            {navButton('store', d('sidebar.plugins'))}
+            {navButton('ellipsis', d('sidebar.more'))}
           </nav>
-          <div className="mx-3 shrink-0 border-t border-dark-onSurfaceVariant/10 pt-3 pb-2 pl-2 flex items-center justify-between gap-2">
-            <span className="text-ui-xs font-medium text-dark-onSurfaceVariant/60">
-              {d('sidebar.taskList')}
-            </span>
+          <div className="mx-3 shrink-0 border-t border-dark-onSurfaceVariant/10 pt-3 pb-2 pl-1 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="text-ui-sm font-medium text-dark-onSurfaceVariant/70">
+                {d('project.sectionTitle')}
+              </span>
+              <button
+                type="button"
+                onClick={localOnly}
+                aria-label={d('project.newProject')}
+                title={d('project.newProject')}
+                className="md-focus flex h-6 w-6 items-center justify-center rounded-md3-sm text-dark-onSurfaceVariant/70 hover:bg-dark-surfaceContainer hover:text-dark-onSurface"
+              >
+                <I name="plus" size={14} />
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => setGroupOpen(!groupOpen)}
@@ -505,8 +526,9 @@ export default function AppMockup({
               aria-expanded={groupOpen}
               className="md-focus w-full flex min-h-8 items-center gap-2 px-2 py-1.5 max-md:min-h-11 rounded-md3-sm text-ui-xs text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer"
             >
-              <I name={groupOpen ? 'folder-open' : 'folder-closed'} size={13} />
-              <span className="truncate flex-1 text-left">clerkbox</span>
+              <I name={groupOpen ? 'folder-open' : 'folder-closed'} size={15} />
+              <span className="truncate flex-1 text-left text-ui-sm">ClerkBox</span>
+              <I name="pin" size={11} className="shrink-0 text-md-primary" aria-hidden="true" />
               <span className="text-ui-xs text-dark-onSurfaceVariant/60 tabular-nums">
                 {2 - deleted.length}
               </span>
@@ -531,15 +553,17 @@ export default function AppMockup({
                         aria-current={session === value ? 'page' : undefined}
                         className="md-focus min-h-9 flex-1 flex items-center gap-2.5 py-2 pl-3 text-ui-sm text-left min-w-0 rounded-md3-sm max-md:min-h-11"
                       >
-                        <I
-                          name="message-square"
-                          size={14}
-                          className="text-dark-onSurfaceVariant/60"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                          {t(
-                            `demo.${value === 'homepage' ? 'sessionTitle' : 'researchTitle'}`,
-                          )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">
+                            {t(
+                              `demo.${value === 'homepage' ? 'sessionTitle' : 'researchTitle'}`,
+                            )}
+                          </span>
+                          <span
+                            className={`mt-0.5 block truncate text-ui-xs ${value === 'homepage' ? 'text-md-primary' : 'text-dark-onSurfaceVariant/55'}`}
+                          >
+                            {t(value === 'homepage' ? 'demo.statusDone' : 'demo.statusIdle')}
+                          </span>
                         </span>
                       </button>
                       <button
@@ -557,6 +581,10 @@ export default function AppMockup({
                   ))}
               </div>
             )}
+            <div className="mt-2 flex min-h-8 items-center gap-2 rounded-md3-sm px-2 py-1.5 text-ui-xs font-medium text-dark-onSurfaceVariant/70">
+              <I name="chevron-down" size={13} className="-rotate-90 shrink-0" />
+              <span className="truncate">{d('project.unclassifiedGroup')}</span>
+            </div>
           </div>
           <div className="shrink-0 border-t border-dark-onSurfaceVariant/10 px-3 py-3 flex flex-col gap-1">
             {navButton('globe', d('sidebar.remoteAccess'), localOnly, true)}
@@ -628,23 +656,97 @@ export default function AppMockup({
     </div>
   )
 
-  const composerButton = (
-    icon: Parameters<typeof I>[0]['name'],
-    label: string,
-    action: () => void,
-    size = 16,
-  ) => (
-    <button
-      type="button"
-      onClick={action}
-      aria-label={label}
-      title={label}
-      className={`h-8 max-md:h-11 max-md:px-3 flex items-center gap-1 px-2 flex-shrink-0 rounded-md3-sm transition-colors disabled:opacity-40 ${isVibe ? 'hover:bg-white/15 text-white/70' : 'hover:bg-dark-surfaceContainer text-dark-onSurfaceVariant'}`}
-    >
-      <I name={icon} size={size} />
-    </button>
+  const traceChild = (id: string, labelKey: string, chip: string, detailKey: string) => {
+    const open = !!traceItems[id]
+    return (
+      <div key={id} className="min-w-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          data-tool-item={id}
+          onClick={() => setTraceItems((cur) => ({ ...cur, [id]: !cur[id] }))}
+          className={`md-focus group/tool inline-flex max-w-full min-w-0 items-center gap-2 self-start rounded-md3-xs py-1 text-left text-ui-sm transition-colors duration-100 ${isVibe ? 'text-white/75' : 'text-dark-onSurfaceVariant'}`}
+        >
+          <span className="min-w-0 max-w-[60%] truncate font-medium">
+            {t('demo.' + labelKey)}
+          </span>
+          <span className="shrink-0" aria-hidden="true">·</span>
+          <span className={`min-w-0 truncate ${isVibe ? 'text-white/60' : 'text-dark-onSurfaceVariant/80'}`}>{chip}</span>
+          <I name="chevron-right" size={15} className={`stream-row-chevron shrink-0 transition-all duration-200 ${open ? 'rotate-90 opacity-100' : 'opacity-60 group-hover/tool:opacity-100'}`} />
+        </button>
+        {open && (
+          <div className={`mt-1 mb-2 whitespace-pre-wrap break-words rounded-md3-xs px-3 py-2 text-ui-xs leading-relaxed ${isVibe ? 'bg-white/10 text-white/80' : 'bg-dark-surfaceContainer/80 text-dark-onSurfaceVariant'}`}>
+            {t('demo.' + detailKey)}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const toolTrace = (
+    <div data-tool-trace className="flex w-full min-w-0 flex-col gap-1.5">
+      <div className="w-full min-w-0">
+        <button
+          type="button"
+          aria-expanded={!!traceGroups.explore}
+          data-tool-group="explore"
+          onClick={() => setTraceGroups((cur) => ({ ...cur, explore: !cur.explore }))}
+          className={`md-focus group/toolgroup inline-flex max-w-full min-w-0 items-center gap-2 self-start rounded-md3-xs py-1 text-left text-ui-sm transition-colors duration-100 ${isVibe ? 'text-white/75' : 'text-dark-onSurfaceVariant'}`}
+        >
+          <span className="shrink-0"><I name="search" size={16} /></span>
+          <span className="shrink-0 whitespace-nowrap font-medium">{t('demo.toolExplore')}</span>
+          <span className="shrink-0" aria-hidden="true">·</span>
+          <span className={`min-w-0 truncate ${isVibe ? 'text-white/60' : 'text-dark-onSurfaceVariant/80'}`}>{t('demo.toolExploreSummary')}</span>
+          <I name="chevron-right" size={16} className={`stream-row-chevron shrink-0 transition-all duration-200 ${traceGroups.explore ? 'rotate-90 opacity-100' : 'opacity-70 group-hover/toolgroup:opacity-100'}`} />
+        </button>
+        {traceGroups.explore && (
+          <div className="pt-1">
+            <div className={`ml-2 flex flex-col gap-1 border-l pl-3.5 ${isVibe ? 'border-white/15' : 'border-dark-onSurfaceVariant/10'}`}>
+              {traceChild('read1', 'toolRead', 'src/App.tsx', 'toolDetailRead1')}
+              {traceChild('search', 'toolSearch', 'site.ts', 'toolDetailSearch')}
+              {traceChild('read2', 'toolRead', 'desktop.ts', 'toolDetailRead2')}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="w-full min-w-0">
+        <button
+          type="button"
+          aria-expanded={!!traceGroups.terminal}
+          data-tool-group="terminal"
+          onClick={() => setTraceGroups((cur) => ({ ...cur, terminal: !cur.terminal }))}
+          className={`md-focus group/toolgroup inline-flex max-w-full min-w-0 items-center gap-2 self-start rounded-md3-xs py-1 text-left text-ui-sm transition-colors duration-100 ${isVibe ? 'text-white/75' : 'text-dark-onSurfaceVariant'}`}
+        >
+          <span className="shrink-0"><I name="square-terminal" size={16} /></span>
+          <span className="shrink-0 whitespace-nowrap font-medium">{t('demo.toolTerminal')}</span>
+          <span className="shrink-0" aria-hidden="true">·</span>
+          <span className={`min-w-0 truncate ${isVibe ? 'text-white/60' : 'text-dark-onSurfaceVariant/80'}`}>{t('demo.toolTerminalSummary')}</span>
+          <I name="chevron-right" size={16} className={`stream-row-chevron shrink-0 transition-all duration-200 ${traceGroups.terminal ? 'rotate-90 opacity-100' : 'opacity-70 group-hover/toolgroup:opacity-100'}`} />
+        </button>
+        {traceGroups.terminal && (
+          <div className="pt-1">
+            <div className={`ml-2 flex flex-col gap-1 border-l pl-3.5 ${isVibe ? 'border-white/15' : 'border-dark-onSurfaceVariant/10'}`}>
+              {traceChild('build', 'toolExec', 'npm run build', 'toolDetailBuild')}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   )
 
+  const harnessLabel = d(
+    harness === 'codex'
+      ? 'chat.harnessCodex'
+      : harness === 'dsh'
+        ? 'chat.harnessDsh'
+        : 'chat.harnessDefault',
+  )
+  const effortLabels = [
+    t('demo.effortHigh'),
+    t('demo.effortMedium'),
+    t('demo.effortLow'),
+  ]
+  const composerWidth = empty && !isVibe ? 'max-w-3xl' : 'max-w-5xl'
   const composer = (
     <div
       className={
@@ -655,37 +757,20 @@ export default function AppMockup({
             : 'shrink-0 px-5 pb-4 pt-2 max-md:px-3 bg-dark-surface'
       }
     >
-      <div
-        className={`mb-2 px-1 max-w-5xl mx-auto min-w-0 ${isVibe ? 'text-white/70' : 'text-dark-onSurfaceVariant'}`}
-      >
-        <div className={`flex items-center gap-1.5 min-w-0 ${empty ? 'min-h-8' : ''}`}>
-          <I name="layers" size={12} className="opacity-70" />
-          <span className="text-ui-xs font-medium shrink-0">
-            {d('chat.harnessDefault')}
-          </span>
-          {!empty && <I name="lock" size={10} className="opacity-50" />}
-          <span
-            className={`text-ui-xs truncate min-w-0 ${isVibe ? 'text-white/65' : 'text-dark-onSurfaceVariant/80'}`}
-          >
-            · {d('chat.harnessDefaultDesc')}
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 mb-2 px-1 max-w-5xl mx-auto">
-        <I
-          name="folder-open"
-          size={12}
-          className={isVibe ? 'text-white/50' : 'text-dark-onSurfaceVariant/50'}
-        />
-        <span
-          className={`text-[11px] truncate max-w-[400px] ${isVibe ? 'text-white/50' : 'text-dark-onSurfaceVariant/50'}`}
+      <div className="mx-auto mb-1.5 w-full max-w-5xl px-1">
+        <button
+          type="button"
+          onClick={localOnly}
+          title={d('project.chooseProject')}
+          className={`inline-flex h-7 max-w-full items-center gap-1.5 rounded-md3-sm px-2 text-ui-xs transition-colors ${isVibe ? 'text-white/75 hover:bg-white/10' : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'}`}
         >
-          D:\Projects\clerkbox
-        </span>
-        <span className="ml-auto inline-flex" />
+          <I name="folder-closed" size={13} />
+          <span className="truncate font-medium">ClerkBox</span>
+          <I name="chevron-down" size={11} className="opacity-60" />
+        </button>
       </div>
       <div
-        className={`chat-input-box relative flex flex-col ${empty && !isVibe ? 'max-w-3xl' : 'max-w-5xl'} mx-auto rounded-md3-md px-4 py-3 gap-3 ${isVibe ? 'liquid-glass focus-within:border-white/40 transition-colors' : 'bg-dark-surfaceBright border border-dark-onSurfaceVariant/15 shadow-elevation-1 focus-within:border-md-primary/40 transition-[border-color,box-shadow]'}`}
+        className={`chat-input-box relative flex flex-col ${composerWidth} mx-auto ${isVibe ? 'rounded-[1.625rem] liquid-glass focus-within:border-white/40 transition-colors' : 'bg-dark-surfaceBright rounded-full border border-dark-onSurfaceVariant/15 shadow-elevation-1 focus-within:border-md-primary/40 transition-[border-color,box-shadow]'} px-2.5 py-1.5 gap-1`}
       >
         {fixture.attachment && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -701,112 +786,147 @@ export default function AppMockup({
             </button>
           </div>
         )}
-        <div className="flex min-w-0 flex-nowrap items-start gap-2 overflow-x-auto chat-input-chip-row">
-          {fixture.plan && (
-            <button
-              type="button"
-              title={d('chat.taskChipRemove')}
-              onClick={() => setChat({ plan: false })}
-              className={`flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-md3-sm text-sm font-medium shrink-0 ${isVibe ? 'bg-white/15 text-white/90' : 'bg-md-primary/15 text-md-primary'}`}
-            >
-              <I name="git-branch" size={14} />
-              Plan
-              <I name="x" size={11} className="opacity-50" />
-            </button>
-          )}
-          <textarea
-            ref={inputRef}
-            aria-label={d('chat.messageInputAria')}
-            placeholder={
-              fixture.plan
-                ? d('chat.taskPlaceholder')
-                : isVibe
-                  ? d('chat.placeholderVibe')
-                  : d('chat.placeholderWorkDir', { name: 'clerkbox' })
-            }
-            rows={1}
-            value={fixture.draft}
-            onChange={(event) => setChat({ draft: event.target.value })}
-            onKeyDown={(event) => {
-              if (
-                event.key === 'Enter' &&
-                !event.shiftKey &&
-                !event.nativeEvent.isComposing &&
-                event.nativeEvent.keyCode !== 229
-              ) {
-                event.preventDefault()
-                send()
+        <div className="flex min-h-9 min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setChat({ attachment: !fixture.attachment })}
+            aria-label={d('chat.addMenuAria')}
+            title={d('chat.addMenuAria')}
+            className={`h-8 w-8 flex items-center justify-center rounded-full shrink-0 transition-colors ${isVibe ? 'text-white/75 hover:bg-white/15' : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'}`}
+          >
+            <I name="plus" size={18} />
+          </button>
+          <div className="flex min-h-9 min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto chat-input-chip-row">
+            {fixture.plan && (
+              <button
+                type="button"
+                title={d('chat.taskChipRemove')}
+                onClick={() => setChat({ plan: false })}
+                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md3-sm text-sm font-medium shrink-0 ${isVibe ? 'bg-white/15 text-white/90' : 'bg-md-primary/15 text-md-primary'}`}
+              >
+                <I name="git-branch" size={14} />
+                Plan
+                <I name="x" size={11} className="opacity-50" />
+              </button>
+            )}
+            <textarea
+              ref={inputRef}
+              aria-label={d('chat.messageInputAria')}
+              placeholder={
+                fixture.plan
+                  ? d('chat.taskPlaceholder')
+                  : isVibe
+                    ? d('chat.placeholderVibe')
+                    : d('chat.placeholderWorkDir', { name: 'clerkbox' })
               }
-            }}
-            className={`min-w-[96px] flex-1 bg-transparent text-ui-sm max-md:text-ui-base leading-relaxed resize-none outline-none min-h-12 max-h-[200px] py-1 ${isVibe ? 'text-white/90 placeholder-white/50' : 'text-dark-onSurface placeholder-dark-onSurfaceVariant/60'}`}
-          />
-        </div>
-        <div
-          ref={toolbarRef}
-          className={`chat-input-toolbar flex min-w-0 items-center gap-1 flex-nowrap overflow-visible border-t pt-2 ${isVibe ? 'border-white/10' : 'border-dark-onSurfaceVariant/10'}`}
-        >
-          {composerButton('paperclip', d('chat.attachAria'), localOnly)}
-          {composerButton('slash', d('chat.commandMenuAria'), localOnly, 15)}
-          {composerButton('folder-open', d('chat.selectFolderAria'), () =>
-            setWorkbench(!workbench),
-          )}
+              rows={1}
+              value={fixture.draft}
+              onChange={(event) => setChat({ draft: event.target.value })}
+              onKeyDown={(event) => {
+                if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing &&
+                  event.nativeEvent.keyCode !== 229
+                ) {
+                  event.preventDefault()
+                  send()
+                }
+              }}
+              className={`min-w-[48px] flex-1 bg-transparent text-ui-sm max-md:text-ui-base leading-relaxed resize-none outline-none min-h-9 max-h-[200px] py-1 ${isVibe ? 'text-white/90 placeholder-white/50' : 'text-dark-onSurface placeholder-dark-onSurfaceVariant/60'}`}
+            />
+          </div>
           <button
             type="button"
-            aria-label={d('chat.approvalAria')}
-            onClick={() => setApproval(!approval)}
-            className={`h-8 flex items-center gap-1.5 px-2.5 shrink-0 rounded-md3-sm ${isVibe ? 'bg-white/10 text-white/80 hover:bg-white/15' : 'bg-dark-surfaceContainerHighest/70 text-dark-onSurface hover:bg-dark-surfaceContainerHighest'}`}
-          >
-            <I name="shield-check" size={14} />
-            <span className="chat-toolbar-label text-ui-xs font-medium">
-              {d(
-                approval
-                  ? 'chat.approvalManualTitle'
-                  : 'chat.approvalAutoTitle',
-              )}
-            </span>
-            <I name="chevron-down" size={12} />
-          </button>
-          <button
-            type="button"
-            aria-label={d('chat.thinkingUnsupported')}
-            title={d('chat.thinkingUnsupported')}
-            disabled
-            className={`h-8 flex items-center gap-1 px-2 shrink-0 rounded-md3-sm disabled:opacity-30 ${isVibe ? 'text-white/70' : 'text-dark-onSurfaceVariant'}`}
-          >
-            <I name="brain" size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={localOnly}
-            className={`h-8 flex items-center gap-1.5 px-2 shrink-0 rounded-md3-sm ${isVibe ? 'text-white/70 hover:bg-white/15' : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'}`}
-          >
-            <span className="chat-toolbar-model-label max-w-40 truncate text-ui-xs">
-              {t('demo.model')}
-            </span>
-            <I name="chevron-down" size={12} />
-          </button>
-          <div className="flex-1" />
-          <button
-            type="button"
-            disabled={!fixture.draft.trim()}
+            disabled={!fixture.draft.trim() && !fixture.attachment}
             onClick={send}
             aria-label={d('chat.sendMessageAria')}
             title={d('chat.sendMessageAria')}
-            className={`chat-toolbar-send md-focus h-9 w-9 max-md:h-11 max-md:w-11 shrink-0 flex items-center justify-center rounded-md3-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${isVibe ? 'bg-white/25 text-white hover:bg-white/35' : 'bg-md-primary text-md-onPrimary hover:bg-md-primary/90'}`}
+            className={`chat-toolbar-send md-focus flex h-9 w-9 max-md:h-11 max-md:w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${isVibe ? 'bg-white/25 text-white hover:bg-white/35' : 'bg-md-primary text-md-onPrimary hover:bg-md-primary/90'}`}
           >
             <I name="send" size={16} />
           </button>
         </div>
       </div>
-      {!(empty && !isVibe) && (
-        <div className="text-center mt-1.5 max-w-5xl mx-auto">
-          <span
-            className={`text-ui-xs ${isVibe ? 'text-white/60' : 'text-dark-onSurfaceVariant/60'}`}
-          >
-            {d('chat.disclaimer')}
+      <div
+        ref={toolbarRef}
+        className={`chat-input-toolbar relative mx-auto mt-1.5 flex w-full ${composerWidth} min-w-0 items-center gap-1.5 flex-nowrap overflow-visible py-0.5 ${isVibe ? 'text-white/80' : 'text-dark-onSurfaceVariant'}`}
+      >
+        <span
+          data-composer-ignore-fit
+          className={`chat-toolbar-disclaimer pointer-events-none absolute left-1/2 top-1/2 hidden max-w-[34%] -translate-x-1/2 -translate-y-1/2 truncate text-center text-ui-xs md:block ${isVibe ? 'text-white/40' : 'text-dark-onSurfaceVariant/45'}`}
+        >
+          {d('chat.disclaimer')}
+        </span>
+        <button
+          type="button"
+          onClick={() => setWorkbench(!workbench)}
+          aria-label={d('chat.selectFolderAria')}
+          title={d('chat.selectFolderAria')}
+          className={`h-8 max-md:h-11 max-md:px-3 flex items-center gap-1 px-2 flex-shrink-0 rounded-md3-sm transition-colors ${isVibe ? 'text-white/75 hover:bg-white/10' : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'}`}
+        >
+          <I name="folder-open" size={16} />
+          <span className="chat-toolbar-label text-ui-xs font-medium">clerkbox</span>
+        </button>
+        <button
+          type="button"
+          aria-label={d('chat.approvalAria')}
+          onClick={() => setApproval(!approval)}
+          className={`h-8 max-md:h-11 max-md:px-3 flex items-center gap-1.5 px-2.5 flex-shrink-0 rounded-md3-sm transition-colors ${isVibe ? 'text-white/80 hover:bg-white/10' : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'}`}
+        >
+          <I name="shield-check" size={14} />
+          <span className="chat-toolbar-label text-ui-xs font-medium">
+            {d(
+              approval
+                ? 'chat.approvalManualTitle'
+                : 'chat.approvalAutoTitle',
+            )}
           </span>
-        </div>
-      )}
+          <I name="chevron-down" size={12} />
+        </button>
+        <button
+          type="button"
+          aria-label={d('chat.harnessMenuLabel')}
+          title={d('chat.harnessMenuLabel')}
+          onClick={() =>
+            setHarness(
+              harness === 'default' ? 'codex' : harness === 'codex' ? 'dsh' : 'default',
+            )
+          }
+          className={`md-focus flex min-h-9 items-center justify-center gap-1 rounded-md3-sm px-2 shrink-0 transition-colors ${
+            harness !== 'default'
+              ? 'bg-md-tertiary/10 text-md-tertiary hover:bg-md-tertiary/20'
+              : isVibe
+                ? 'text-white/80 hover:bg-white/10'
+                : 'text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer'
+          }`}
+        >
+          <I name="layers" size={14} aria-hidden="true" />
+          <span className="chat-toolbar-label whitespace-nowrap text-ui-xs font-medium">
+            {harnessLabel}
+          </span>
+          <I name="chevron-down" size={11} />
+        </button>
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={() => setEffortIndex((effortIndex + 1) % 3)}
+          title={d('chat.thinkingLevel')}
+          aria-label={`${t('demo.model')} · ${effortLabels[effortIndex]}`}
+          className={`md-focus flex min-h-9 items-center gap-1.5 rounded-md3-sm px-2 shrink-0 transition-colors ${isVibe ? 'text-white/85 hover:bg-white/10' : 'text-dark-onSurface hover:bg-dark-surfaceContainer'}`}
+        >
+          <I name="brain" size={14} className="opacity-70" />
+          <span className="chat-toolbar-model-label max-w-40 truncate text-ui-xs font-medium">
+            {t('demo.model')}
+          </span>
+          <span
+            className={`chat-toolbar-label whitespace-nowrap border-s pl-1.5 text-ui-xs ${isVibe ? 'border-white/15 text-white/70' : 'border-dark-onSurfaceVariant/20 text-dark-onSurfaceVariant'}`}
+          >
+            {effortLabels[effortIndex]}
+          </span>
+          <I name="chevron-down" size={12} className="opacity-70" />
+        </button>
+      </div>
     </div>
   )
 
@@ -814,7 +934,7 @@ export default function AppMockup({
     <div
       className="product-demo"
       data-scenario={mode}
-      data-source="ClerkBox 4.3.0"
+      data-source="ClerkBox 4.5.0"
       data-ready={!isVibe || backgroundLoaded || backgroundFailed}
       onCompositionStart={() => {
         composing.current = true
@@ -856,7 +976,7 @@ export default function AppMockup({
         id={`${id}-preview`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${mode}`}
-        style={{ '--vibe-reading-opacity': opacity / 100 } as CSSProperties}
+        style={{ '--vibe-reading-opacity': (100 - glassTransparency) / 100 } as CSSProperties}
       >
         <div
           className={`desktop-replica app-window relative flex h-full w-full overflow-hidden rounded-xl border border-dark-onSurfaceVariant/20 ${isVibe ? 'vibe-shell text-white' : 'bg-dark-surface text-dark-onSurface'}`}
@@ -966,7 +1086,7 @@ export default function AppMockup({
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <span className="mr-1 hidden md:block rounded-md3-xs bg-dark-surfaceContainerHigh px-1.5 py-0.5 text-xs text-dark-onSurfaceVariant">
-                    v4.3.0
+                    v4.5.0
                   </span>
                   <button
                     type="button"
@@ -1094,59 +1214,6 @@ export default function AppMockup({
                             </header>
                           </div>
                           {composer}
-                          {!isVibe && (
-                            <>
-                              <div className="mt-5 flex flex-wrap gap-3">
-                                {(['browseSkills', 'viewHistory'] as const).map(
-                                  (key, index) => (
-                                    <button
-                                      type="button"
-                                      key={key}
-                                      onClick={
-                                        index
-                                          ? () => setSearchOpen(true)
-                                          : localOnly
-                                      }
-                                      className="md-focus group flex min-w-0 flex-1 basis-64 items-start gap-3 rounded-md3-md border border-dark-onSurfaceVariant/10 bg-dark-surface/60 p-4 text-left hover:bg-dark-surfaceContainer/60 hover:border-dark-onSurfaceVariant/20 transition-colors"
-                                    >
-                                      <I
-                                        name={index ? 'search' : 'store'}
-                                        size={17}
-                                        className="mt-0.5 shrink-0 text-dark-onSurfaceVariant"
-                                      />
-                                      <span className="min-w-0 flex-1">
-                                        <span className="block text-ui-sm font-medium text-dark-onSurface">
-                                          {d(`shell.${key}`)}
-                                        </span>
-                                        <span className="mt-1 block text-ui-xs leading-relaxed text-dark-onSurfaceVariant">
-                                          {d(`shell.${key}Description`)}
-                                        </span>
-                                      </span>
-                                      <I
-                                        name="arrow-up-right"
-                                        size={14}
-                                        className="mt-0.5 shrink-0 text-dark-onSurfaceVariant/40 group-hover:text-dark-onSurfaceVariant"
-                                      />
-                                    </button>
-                                  ),
-                                )}
-                              </div>
-                              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-ui-xs text-dark-onSurfaceVariant/60">
-                                <span className="min-w-0 max-w-full truncate">
-                                  {d('shell.modelConfigured')} ·{' '}
-                                  {t('demo.model')}
-                                </span>
-                                <span className="flex min-w-0 max-w-full items-center gap-1.5">
-                                  <I
-                                    name="folder-open"
-                                    size={13}
-                                    className="shrink-0"
-                                  />
-                                  <span className="truncate">clerkbox</span>
-                                </span>
-                              </div>
-                            </>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -1159,6 +1226,7 @@ export default function AppMockup({
                               <div className="flex flex-col gap-4">
                                 {userMessage(prompt, true)}
                                 <div className="message-action-scope flex w-full min-w-0 flex-col gap-4">
+                                  {toolTrace}
                                   <div
                                     className={`min-w-0 break-words py-1 text-ui-sm leading-relaxed ${isVibe ? 'text-white/90' : 'text-dark-onSurface'}`}
                                   >
@@ -1619,7 +1687,7 @@ export default function AppMockup({
         {customize && (
           <dialog
             ref={customizeRef}
-            className="desktop-customize liquid-glass-strong"
+            className="desktop-customize liquid-glass-strong overflow-y-auto"
             aria-labelledby={`${id}-customize-title`}
             onCancel={(event) => cancelDialog(event, () => setCustomize(false))}
           >
@@ -1644,78 +1712,138 @@ export default function AppMockup({
                 <I name="x" size={18} />
               </button>
             </header>
-            <div className="mx-5 mt-4 flex shrink-0 gap-1 rounded-md3-md bg-black/20 p-1">
+            <div className="mx-5 mt-4 flex shrink-0 gap-1 rounded-md3-md bg-black/20 p-1" role="tablist" aria-label={d('vibe.customizeTitle')}>
               <button
                 type="button"
-                className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md3-sm px-3 py-2 text-ui-xs bg-white/10 font-medium text-white"
+                role="tab"
+                aria-selected={vibeTab === 'background'}
+                onClick={() => setVibeTab('background')}
+                className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md3-sm px-3 py-2 text-ui-xs ${vibeTab === 'background' ? 'bg-white/10 font-medium text-white' : 'text-white/60 hover:text-white/80'}`}
               >
                 <I name="image" size={15} />
                 {d('vibe.tabBackground')}
               </button>
               <button
                 type="button"
-                onClick={localOnly}
-                className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md3-sm px-3 py-2 text-ui-xs text-white/60"
+                role="tab"
+                aria-selected={vibeTab === 'audio'}
+                onClick={() => setVibeTab('audio')}
+                className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md3-sm px-3 py-2 text-ui-xs ${vibeTab === 'audio' ? 'bg-white/10 font-medium text-white' : 'text-white/60 hover:text-white/80'}`}
               >
                 <I name="music-2" size={15} />
                 {d('vibe.tabAudio')}
               </button>
             </div>
-            <div className="p-5 space-y-5">
-              <fieldset>
-                <legend className="mb-2 text-ui-xs font-medium text-white/80">
-                  {d('vibe.backgroundSource')}
-                </legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['single', 'slideshow', 'glass'] as const).map((value) => (
-                    <label
-                      key={value}
-                      className={`flex cursor-pointer min-h-10 items-center justify-center gap-2 rounded-md3-sm border px-3 py-2 text-ui-xs ${reading === value ? 'border-white/40 bg-white/10' : 'border-white/15'}`}
-                    >
-                      <input
-                        type="radio"
-                        name={`${id}-background`}
-                        checked={reading === value}
-                        onChange={() => {
-                          if (value === 'single') setReading(value)
-                          else localOnly()
-                        }}
-                        className="accent-white"
-                      />
-                      {d(
-                        `vibe.${value === 'single' ? 'bgModeSingle' : value === 'slideshow' ? 'bgModeSlideshow' : 'bgModeGlass'}`,
-                      )}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <p className="text-ui-xs text-white/60">
-                {t('demo.vibeBackgroundNote')}
-              </p>
-              <div className="rounded-md3-md border border-white/10 bg-black/10 p-3 text-ui-xs text-white/60">
-                {d('vibe.backgroundReady')}
-              </div>
-              <div className="space-y-2 border-t border-white/10 pt-4">
-                <label className="block space-y-2 text-ui-xs text-white/80">
-                  <span className="flex justify-between gap-3">
-                    <span>{d('vibe.readingOpacity')}</span>
-                    <output>{opacity}%</output>
-                  </span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={opacity}
-                    aria-label={d('vibe.readingOpacity')}
-                    onChange={(event) => setOpacity(Number(event.target.value))}
-                    className="h-8 w-full cursor-pointer accent-white"
+            {vibeTab === 'background' ? (
+              <div className="p-5 space-y-4">
+                <fieldset>
+                  <legend className="mb-2 text-ui-xs font-medium text-white/80">
+                    {d('vibe.backgroundSource')}
+                  </legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['single', 'slideshow', 'glass'] as const).map((value) => (
+                      <label
+                        key={value}
+                        className={`flex cursor-pointer min-h-10 items-center justify-center gap-2 rounded-md3-sm border px-3 py-2 text-ui-xs ${reading === value ? 'border-white/40 bg-white/10' : 'border-white/15'}`}
+                      >
+                        <input
+                          type="radio"
+                          name={`${id}-background`}
+                          checked={reading === value}
+                          onChange={() => setReading(value)}
+                          className="accent-white"
+                        />
+                        {d(
+                          `vibe.${value === 'single' ? 'bgModeSingle' : value === 'slideshow' ? 'bgModeSlideshow' : 'bgModeGlass'}`,
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="flex items-center gap-3 rounded-md3-md border border-white/10 bg-black/10 p-3">
+                  <img
+                    src="/product/vibe-background.jpg"
+                    alt=""
+                    className="h-12 w-16 shrink-0 rounded-md3-sm object-cover"
                   />
-                </label>
-                <p className="text-ui-xs leading-relaxed text-white/50">
-                  {d('vibe.readingOpacityHint')}
-                </p>
+                  <div className="min-w-0 flex-1 text-ui-xs">
+                    <p className="text-white/60">{d('vibe.background')}</p>
+                    <p className="mt-0.5 truncate font-medium text-white/90">
+                      {d('vibe.forest')}
+                    </p>
+                    <p className="mt-0.5 text-white/55">{d('vibe.builtinImage')}</p>
+                  </div>
+                </div>
+                <div className="space-y-2 border-t border-white/10 pt-4">
+                  <label className="block space-y-2 text-ui-xs text-white/80">
+                    <span className="flex items-center justify-between gap-3">
+                      <span>{d('vibe.glassTransparency')}</span>
+                      <output>{glassTransparency}%</output>
+                    </span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={glassTransparency}
+                      aria-label={d('vibe.glassTransparency')}
+                      onChange={(event) =>
+                        setGlassTransparency(Number(event.target.value))
+                      }
+                      className="h-8 w-full cursor-pointer accent-white"
+                    />
+                  </label>
+                  <p className="text-ui-xs leading-relaxed text-white/50">
+                    {d('vibe.glassTransparencyHint')}
+                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-ui-xs text-white/50">
+                      {t('demo.vibeBackgroundNote')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setGlassTransparency(38)}
+                      className="shrink-0 rounded-md3-sm px-2.5 py-1.5 text-ui-xs text-white/80 hover:bg-white/10"
+                    >
+                      {d('vibe.resetGlass')}
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-5 space-y-4">
+                <p className="text-ui-sm font-medium text-white/90">
+                  {d('vibe.audioSource')}
+                </p>
+                <div className="flex flex-wrap gap-2 text-ui-xs">
+                  <span className="rounded-md3-sm bg-white/15 px-3 py-1.5 font-medium text-white">
+                    {d('vibe.sourceOff')}
+                  </span>
+                  <span className="rounded-md3-sm border border-white/15 px-3 py-1.5 text-white/70">
+                    {d('vibe.sourceFile')}
+                  </span>
+                  <span className="rounded-md3-sm border border-white/15 px-3 py-1.5 text-white/70">
+                    {d('vibe.sourceFolder')}
+                  </span>
+                  <span className="rounded-md3-sm border border-white/15 px-3 py-1.5 text-white/70">
+                    {d('vibe.sourceUrl')}
+                  </span>
+                  <span className="rounded-md3-sm border border-white/15 px-3 py-1.5 text-white/70">
+                    {d('vibe.audioModeSystem')}
+                  </span>
+                </div>
+                <p className="text-ui-xs leading-relaxed text-white/70">
+                  {d('vibe.audioSilentHint')}
+                </p>
+                <button
+                  type="button"
+                  onClick={localOnly}
+                  className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md3-sm bg-white/15 px-3 py-2 text-ui-xs font-medium text-white hover:bg-white/20"
+                >
+                  <I name="music-2" size={15} />
+                  {d('vibe.openPlayer')}
+                </button>
+              </div>
+            )}
           </dialog>
         )}
       </div>

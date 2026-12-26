@@ -3,7 +3,7 @@ export const storyCopy = {
     eyebrow: '04 / 一点一点，长成现在',
     title: '从一个念头，\n到一个工作现场。',
     intro:
-      '2026 年 5 月立项。想法先有了，代码慢慢跟上。从最早的源码快照，到 4.1.1 的公网连接，再到 4.3.0 的完整工作现场，每一次变化，都有来处。',
+      '2026 年 5 月立项。想法先有了，代码慢慢跟上。从最早的源码快照，到 4.1.1 的公网连接，再到 4.3.0 的完整工作现场与 4.5.0 的项目与氛围重构，每一次变化，都有来处。',
     origin: '立项时间由项目发起者补充；其余节点据公开 Git 记录整理。',
     source: '查看提交记录',
     expand: '展开这个阶段的记录',
@@ -38,6 +38,9 @@ export const storyCopy = {
       '会话可以分叉、归档和搜索；选中一段话就能在旁边追问，再决定要不要把结论批注回主对话。每个任务可以有自己的 Git 工作目录，定时任务支持一次性与固定间隔。浏览器按设备预览并导出，插件包、会话钩子、文档工具与 SSH / WSL 工作区一起到位。',
     parityEvidence:
       '分叉 / 归档 / 搜索 → 划词侧聊与批注 → 每任务 worktree → 一次性与间隔定时 → 设备预览导出 → 插件包与会话钩子 → 文档工具 → SSH / WSL',
+    release45Title: '4.5.0，把项目与氛围重做一遍。',
+    release45Body: '侧栏改为项目分组与多源文件夹，本地知识库让资料随问随查。会话模式支持默认、Codex 与 DSH，顾问审阅与子代理协作一起到位；VIBE 换上内置林海背景与玻璃透明度滑杆。',
+    release45Evidence: '项目分组与多源目录 → 本地知识库 RAG → 会话模式与顾问协作 → VIBE 玻璃质感重做',
     release: '阅读发布记录',
     closing: '还在继续。下一次改进，也会留下记录。',
     log: '浏览完整 Git 历史',
@@ -46,7 +49,7 @@ export const storyCopy = {
     eyebrow: '04 / BUILT, ONE STEP AT A TIME',
     title: 'An idea became\na place to work.',
     intro:
-      'Started in May 2026. The idea came first; the code followed. From the earliest source snapshot to public remote access in 4.1.1 and the completed workspace in 4.3.0, every change left a trace.',
+      'Started in May 2026. The idea came first; the code followed. From the earliest source snapshot to public remote access in 4.1.1 and the completed workspace in 4.3.0 and the project-and-VIBE overhaul in 4.5.0, every change left a trace.',
     origin:
       'The founder supplied the May start date. Other milestones come from public Git history.',
     source: 'View commit',
@@ -84,6 +87,9 @@ export const storyCopy = {
       'Conversations fork, archive and search. Select a passage to ask about it on the side, then decide whether the conclusion becomes an annotation on the main thread. Every task can get its own Git worktree, and scheduled tasks run once or on an interval. The browser previews devices and exports, and plugin bundles, session hooks, document tools and SSH / WSL workspaces arrive together.',
     parityEvidence:
       'Fork / archive / search → selection side-chat and annotations → per-task worktrees → one-off and interval schedules → device preview and export → plugin bundles and session hooks → document tools → SSH / WSL',
+    release45Title: '4.5.0. Rebuilding projects and VIBE.',
+    release45Body: 'The sidebar moves to project groups with multi-root folders, and local knowledge bases put reference material within reach. Default, Codex and DSH modes arrive alongside advisor review and sub-agent coordination, while VIBE gets an offline forest background and a unified glass transparency slider.',
+    release45Evidence: 'Project groups and multi-root folders → local RAG knowledge bases → conversation modes and advisor → VIBE glass overhaul',
     release: 'Read the release notes',
     closing:
       'Still being built. The next improvement will leave a record, too.',
