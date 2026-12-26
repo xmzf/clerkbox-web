@@ -13,6 +13,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "glisse": "^1.0.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

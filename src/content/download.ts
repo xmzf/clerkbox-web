@@ -37,6 +37,10 @@ export const downloadCopy = {
     remoteLink: '打开公网 WebUI',
     requirement: '连接云模型需要网络与相应模型服务；也可自行配置本地模型。',
     official: '官方 GitHub 下载',
+    proxyLabel: '国内加速下载（gh-proxy）',
+    proxyHint: '中文界面默认自动启用加速链接，也可手动切换 GitHub 官方直连。',
+    proxyOn: '加速已开启',
+    proxyOff: 'GitHub 直连',
     viewRelease: '查看本版说明',
   },
   en: {
@@ -77,6 +81,10 @@ export const downloadCopy = {
     remoteLink: 'Open public WebUI',
     requirement: 'Cloud models require a network connection and access to a model service. You can also configure a local model.',
     official: 'Official GitHub download',
+    proxyLabel: 'China mirror (gh-proxy)',
+    proxyHint: 'Enabled automatically in Chinese; you can switch to direct GitHub anytime.',
+    proxyOn: 'Mirror enabled',
+    proxyOff: 'GitHub direct',
     viewRelease: 'Read release notes',
   },
 } as const

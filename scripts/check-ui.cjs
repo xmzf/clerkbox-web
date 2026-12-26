@@ -205,6 +205,38 @@ async function main() {
     'false',
   )
   pass('DeepSeek V4.1 Flash model label and expandable/collapsible tool call traces')
+  // MD3 dynamic color presets and custom seed in demo scope (site root untouched)
+  const demoWinInline = (name) => `document.querySelector('.product-demo-window').style.getPropertyValue('${name}').trim()`
+  const initialSurface = await run(demoWinInline('--dark-surface-rgb'))
+  assert.ok(initialSurface && initialSurface !== '16 20 24', 'demo defaults to light MD3 surface')
+  assert.equal(await run(`document.documentElement.style.getPropertyValue('--md-primary-rgb')`), '')
+  await click('[data-demo-theme-toggle]')
+  assert.ok(await run(`!!document.querySelector('.demo-theme-popover')`))
+  await click('[data-theme-mode="dark"]')
+  assert.equal(await run(demoWinInline('--dark-surface-rgb')), '16 20 24', 'dark classic matches desktop dark token')
+  await click('[data-color-scheme="sakura"]')
+  const sakuraPrimary = await run(demoWinInline('--md-primary-rgb'))
+  const sakuraDarkSurface = await run(demoWinInline('--dark-surface-rgb'))
+  assert.ok(sakuraDarkSurface !== '16 20 24', 'sakura tints dark surfaces')
+  await run(`(() => {
+    const input = document.querySelector('.demo-theme-custom input[type=color]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '#12ab90')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    return true
+  })()`)
+  await delay(80)
+  assert.notEqual(await run(demoWinInline('--md-primary-rgb')), sakuraPrimary, 'custom seed updates MD3 primary')
+  assert.ok(await run(`document.querySelector('.demo-theme-custom').classList.contains('is-selected')`))
+  await click('[data-theme-mode="system"]')
+  assert.equal(await run(`document.querySelector('[data-theme-mode="system"]').getAttribute('aria-pressed')`), 'true')
+  await click('[data-theme-reset]')
+  assert.equal(await run(demoWinInline('--dark-surface-rgb')), initialSurface, 'reset restores default light classic')
+  assert.equal(await run(demoWinInline('--md-primary-rgb')), (await run(`document.querySelector('.product-demo-window').style.getPropertyValue('--md-primary-rgb')`)), 'inline token readable')
+  assert.equal(await run(`document.documentElement.style.getPropertyValue('--md-primary-rgb')`), '', 'site root tokens stay untouched')
+  await click('[data-demo-theme-toggle]')
+  assert.equal(await run(`!!document.querySelector('.demo-theme-popover')`), false, 'popover closes cleanly')
+  pass('MD3 theme modes, 7 macaron presets, custom seed color and scoped variables')
   await click('.product-demo [aria-label="从这条消息撤回"]')
   assert.equal(
     await run(
@@ -323,13 +355,34 @@ async function main() {
   await type('新会话草稿')
   await click('.desktop-sidebar .sidebar-session-row button')
   pass('New chat receives focus and independent draft')
-  await click('.desktop-sidebar nav > button:nth-child(2)')
+  await click('.desktop-sidebar [data-sidebar-search]')
   await until(
     `!!document.querySelector('dialog.desktop-search').open`,
     'search',
   )
   await key('ESCAPE')
   pass('Native search dialog keyboard close')
+  // 4.5.0 sidebar entries: Vibe in bottom row, Remote access & Settings inside avatar menu
+  await click('.desktop-sidebar [data-sidebar-vibe]')
+  assert.equal(
+    await run(`document.querySelector('.product-demo').dataset.scenario`),
+    'vibe',
+  )
+  await click('.product-demo-scenarios button:first-child')
+  await click('.desktop-sidebar [data-sidebar-avatar]')
+  assert.equal(
+    await run(`document.querySelectorAll('.desktop-sidebar [role="menu"] [role="menuitem"]').length`),
+    2,
+  )
+  assert.ok(
+    await run(`document.querySelector('.desktop-sidebar [role="menu"]').textContent.includes('远程访问') && document.querySelector('.desktop-sidebar [role="menu"]').textContent.includes('设置')`),
+  )
+  await key('ESCAPE')
+  assert.equal(
+    await run(`!!document.querySelector('.desktop-sidebar [role="menu"]')`),
+    false,
+  )
+  pass('4.5.0 sidebar Vibe entry and avatar menu with Remote access and Settings')
   await click('.workflow-tabs button:first-child')
   await run(
     `document.querySelector('.workflow-tabs button:first-child').focus();true`,
@@ -425,7 +478,7 @@ async function main() {
   })
   const published = expectedInstallers.length > 0
   const downloadStateSelector = published ? '.download-status-ready' : '.download-status-pending'
-  async function onlyProductRelease(name) {
+  async function onlyProductRelease(name, expectedProxy) {
     const download = await run(`({
       text: document.querySelector('#download').innerText,
       urls: [...document.querySelectorAll('#download a[href]')].map(el => el.href),
@@ -437,7 +490,12 @@ async function main() {
     })`)
     assert.equal(/3\.5(?:\.1)?/.test(download.text), false, name + ': no old release copy')
     assert.equal(download.urls.some(url => /3\.5(?:\.1)?|\/releases\/latest(?:$|[/?#])/.test(url)), false, name + ': no old or latest-release links')
-    assert.deepEqual(download.installers, expectedInstallers, name + ': official installers exactly match the verified 4.5.0 manifest')
+    if (expectedProxy === undefined) expectedProxy = (await run('document.documentElement.lang')).startsWith('zh')
+    const expectedHrefs = expectedInstallers.map(item => ({ platform: item.platform, url: expectedProxy ? 'https://gh-proxy.com/' + item.url : item.url }))
+    assert.deepEqual(download.installers, expectedHrefs, name + ': installers match verified 4.5.0 URLs with selected mirror/direct mode')
+    assert.equal(await run(`document.querySelector('[data-download-proxy-toggle]').getAttribute('aria-pressed')`), String(expectedProxy), name + ': mirror toggle aria-pressed matches expected mode')
+    const mirrorPrefixCount = await run(`[...document.querySelectorAll('#download .download-asset[data-platform]')].filter(a => a.href.startsWith('https://gh-proxy.com/https://github.com/XMZF-vAI/clerkbox/releases/download/v4.5.0/')).length`)
+    assert.equal(mirrorPrefixCount, expectedProxy ? expectedInstallers.length : 0, name + ': mirror prefix format is gh-proxy.com/https://github.com/...')
     assert.equal(download.unavailable, expectedInstallers.length < 4, name + ': missing platforms link to the release page')
     assert.equal(download.blockedState, false, name + ': no API loading or error gate')
     assert.equal(download.pending, !published, name + ': unpublished installers are labelled honestly')
@@ -448,6 +506,15 @@ async function main() {
     return download
   }
   checks.push({ liveRelease: await onlyProductRelease('live release') })
+  const proxyBefore = (await run(`document.querySelector('[data-download-proxy-toggle]').getAttribute('aria-pressed')`)) === 'true'
+  await run(`document.querySelector('[data-download-proxy-toggle]').click(); true`)
+  await delay(80)
+  await onlyProductRelease('manual toggle to opposite mode', !proxyBefore)
+  const langNow = (await run('document.documentElement.lang')).startsWith('zh')
+  await click(`.language-switch button[lang=${langNow ? 'en' : 'zh-CN'}]`)
+  const langAfter = (await run('document.documentElement.lang')).startsWith('zh')
+  await onlyProductRelease('language change re-applies auto mirror selection', langAfter)
+  assert.notEqual(langNow, langAfter, 'language switched during mirror auto test')
   const ses = w.webContents.session
   let deniedApiRequests = 0
   ses.webRequest.onBeforeRequest(

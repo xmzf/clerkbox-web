@@ -4,6 +4,9 @@ export const demoCopy = {
   zh: {
     desktop: desktopCopy.zh,
     interactive: '亲手试试这个工作区',
+    themePanelLabel: '主题配色',
+    knowledgeLabel: '知识库',
+    themeReset: '恢复默认',
     scenarios: '产品演示场景',
     work: '工作台',
     vibe: 'VIBE',
@@ -52,6 +55,9 @@ export const demoCopy = {
   en: {
     desktop: desktopCopy.en,
     interactive: 'Take the workspace for a spin',
+    themePanelLabel: 'Theme colors',
+    knowledgeLabel: 'Knowledge base',
+    themeReset: 'Reset to default',
     scenarios: 'Product demo scenarios',
     work: 'Workspace',
     vibe: 'VIBE',

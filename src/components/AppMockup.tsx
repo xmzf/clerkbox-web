@@ -13,11 +13,28 @@ import {
   type RefObject,
   type SyntheticEvent,
   useLayoutEffect,
+  useMemo,
 } from 'react'
 import { useI18n } from '../i18n'
 import { DesktopIcon as I } from './DesktopIcon'
+import { Toolbar, ToolbarTitle, Button as GlisseButton, Glass } from 'glisse'
 import DesktopThemeWaves from './DesktopThemeWaves'
+import {
+  MACARON_PRESETS,
+  DEFAULT_CUSTOM_SEED,
+  buildThemeVars,
+  resolveSeed,
+  schemeSwatches,
+  type DemoThemeMode,
+} from '../lib/demo-theme'
 import '../styles/desktop-utilities.css'
+
+const DEFAULT_GLASS_TRANSPARENCY = 38
+function glassTint(transparency: number): CSSProperties | undefined {
+  if (transparency === DEFAULT_GLASS_TRANSPARENCY) return undefined
+  const alpha = (100 - transparency) / 100
+  return { '--lg-glass': `rgb(40 40 40 / ${alpha})` } as CSSProperties
+}
 
 export type DemoScenario = 'work' | 'vibe'
 const SCENARIOS: DemoScenario[] = ['work', 'vibe']
@@ -94,6 +111,15 @@ export default function AppMockup({
   const [vibeTab, setVibeTab] = useState<'background' | 'audio'>('background')
   const [harness, setHarness] = useState<'default' | 'codex' | 'dsh'>('default')
   const [effortIndex, setEffortIndex] = useState(0)
+  const [demoTheme, setDemoTheme] = useState<DemoThemeMode>('light')
+  const [colorScheme, setColorScheme] = useState<string>('classic')
+  const [customSeedColor, setCustomSeedColor] = useState(DEFAULT_CUSTOM_SEED)
+  const [themeOpen, setThemeOpen] = useState(false)
+  const [systemDark, setSystemDark] = useState(false)
+  const themeAnchorRef = useRef<HTMLDivElement>(null)
+  const [avatarOpen, setAvatarOpen] = useState(false)
+  const [moreNavOpen, setMoreNavOpen] = useState(false)
+  const sidebarMenusRef = useRef<HTMLDivElement>(null)
   const [traceGroups, setTraceGroups] = useState<Record<string, boolean>>({
     explore: true,
     terminal: false,
@@ -167,7 +193,63 @@ export default function AppMockup({
     setRecallOpen(false)
     setSearchOpen(false)
     setMore(false)
+    setAvatarOpen(false)
+    setMoreNavOpen(false)
   }, [mode])
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const update = () => setSystemDark(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  useEffect(() => {
+    if (!themeOpen) return
+    const onPointer = (event: MouseEvent) => {
+      if (!themeAnchorRef.current?.contains(event.target as Node))
+        setThemeOpen(false)
+    }
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.isComposing) setThemeOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [themeOpen])
+  const effectiveDark =
+    demoTheme === 'dark' || (demoTheme === 'system' && systemDark)
+  const themeVars = useMemo(
+    () => buildThemeVars(resolveSeed(colorScheme, customSeedColor), effectiveDark),
+    [colorScheme, customSeedColor, effectiveDark],
+  )
+  const activeSwatches = schemeSwatches(
+    resolveSeed(colorScheme, customSeedColor),
+  )
+  const customSwatches = schemeSwatches(customSeedColor)
+  useEffect(() => {
+    if (!avatarOpen && !moreNavOpen) return
+    const onPointer = (event: MouseEvent) => {
+      if (!sidebarMenusRef.current?.contains(event.target as Node)) {
+        setAvatarOpen(false)
+        setMoreNavOpen(false)
+      }
+    }
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        setAvatarOpen(false)
+        setMoreNavOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [avatarOpen, moreNavOpen])
   usePreviewDialog(recallOpen, recallRef)
   usePreviewDialog(customize, customizeRef)
   usePreviewDialog(searchOpen, searchRef)
@@ -369,25 +451,11 @@ export default function AppMockup({
       <I name={icon} size={12} />
     </button>
   )
-  const navButton = (
-    icon: Parameters<typeof I>[0]['name'],
-    label: string,
-    action = localOnly,
-    compact = false,
-  ) => (
-    <button
-      type="button"
-      onClick={action}
-      className={`md-focus w-full flex ${compact ? 'min-h-9' : 'min-h-10'} items-center gap-2.5 px-3 py-2 max-md:min-h-11 rounded-md3-sm hover:bg-dark-surfaceContainerHigh transition-colors text-ui-sm text-dark-onSurfaceVariant`}
-    >
-      <I name={icon} size={16} />
-      <span>{label}</span>
-    </button>
-  )
   const sidebar = (
     <aside
       aria-label={d('shell.workspace')}
       className={`${collapsed && !drawer ? 'w-14 items-center py-3' : 'w-64'} h-full min-h-0 shrink-0 flex flex-col overflow-y-auto bg-dark-surfaceDim border-r border-dark-onSurfaceVariant/10`}
+      ref={sidebarMenusRef}
     >
       {collapsed && !drawer ? (
         <>
@@ -419,9 +487,7 @@ export default function AppMockup({
                 <span className="text-ui-sm font-semibold text-dark-onSurface">
                   ClerkBox
                 </span>
-                <p className="text-ui-xs text-dark-onSurfaceVariant/60">
-                  {d('shell.workspace')}
-                </p>
+
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -448,6 +514,16 @@ export default function AppMockup({
               </div>
               <button
                 type="button"
+                data-sidebar-search
+                aria-label={d('shell.search')}
+                title={d('shell.search')}
+                onClick={() => setSearchOpen(true)}
+                className="md-focus flex h-9 w-9 max-md:h-11 max-md:w-11 shrink-0 items-center justify-center rounded-md3-sm text-dark-onSurfaceVariant/80 transition-colors hover:bg-dark-onSurface/[0.06] hover:text-dark-onSurface"
+              >
+                <I name="search" size={17} />
+              </button>
+              <button
+                type="button"
                 aria-label={d('common.close')}
                 onClick={() => setDrawer(false)}
                 className="md-focus hidden max-md:flex w-11 h-11 -mr-1 shrink-0 items-center justify-center rounded-md3-sm hover:bg-dark-surfaceContainerHigh transition-colors text-dark-onSurfaceVariant"
@@ -458,40 +534,81 @@ export default function AppMockup({
           </div>
           <nav
             aria-label={d('shell.workspace')}
-            className="shrink-0 px-3 pb-4 flex flex-col gap-1"
+            className="flex shrink-0 flex-col gap-0.5 px-2 pb-4"
           >
             <button
               type="button"
+              aria-label={d('sidebar.startChat')}
               onClick={newChat}
-              className="md-focus w-full flex min-h-10 items-center gap-2.5 px-3 py-2 max-md:min-h-11 rounded-md3-md bg-md-primary text-md-onPrimary hover:bg-md-primary/90 transition-colors text-ui-sm font-medium"
+              className={`md-focus relative flex items-center rounded-md3-sm text-ui-sm transition-colors min-h-9 w-full gap-2.5 px-2.5 py-1.5 text-left max-md:min-h-11 ${
+                empty
+                  ? 'bg-dark-onSurface/[0.09] font-medium text-dark-onSurface'
+                  : 'text-dark-onSurfaceVariant hover:bg-dark-onSurface/[0.06] hover:text-dark-onSurface'
+              }`}
             >
-              <I name="plus" size={16} />
-              <span className="flex-1 text-left">{d('sidebar.startChat')}</span>
-              <kbd
-                className="text-ui-xs font-normal opacity-60 max-md:hidden"
-                aria-hidden="true"
-              >
-                Ctrl+N
-              </kbd>
+              <I name="square-pen" size={17} />
+              <span>{d('sidebar.startChat')}</span>
             </button>
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="md-focus mt-2 mb-3 w-full min-h-10 flex items-center gap-2.5 rounded-md3-sm border border-dark-onSurfaceVariant/15 bg-dark-surface/60 px-3 py-2 text-ui-xs text-dark-onSurfaceVariant hover:border-dark-onSurfaceVariant/30 hover:bg-dark-surfaceContainer transition-colors max-md:min-h-11"
+              aria-label={d('sidebar.plugins')}
+              onClick={localOnly}
+              className="md-focus relative flex items-center rounded-md3-sm text-ui-sm transition-colors min-h-9 w-full gap-2.5 px-2.5 py-1.5 text-left max-md:min-h-11 text-dark-onSurfaceVariant hover:bg-dark-onSurface/[0.06] hover:text-dark-onSurface"
             >
-              <I name="search" size={15} />
-              <span className="min-w-0 flex-1 truncate text-left">
-                {d('shell.search')}
-              </span>
-              <kbd
-                className="shrink-0 font-sans text-dark-onSurfaceVariant/60 max-md:hidden"
-                aria-hidden="true"
-              >
-                Ctrl+K
-              </kbd>
+              <I name="puzzle" size={17} />
+              <span>{d('sidebar.plugins')}</span>
             </button>
-            {navButton('store', d('sidebar.plugins'))}
-            {navButton('ellipsis', d('sidebar.more'))}
+            <button
+              type="button"
+              aria-label={d('sidebar.more')}
+              aria-haspopup="menu"
+              aria-expanded={moreNavOpen}
+              onClick={() => {
+                setAvatarOpen(false)
+                setMoreNavOpen(!moreNavOpen)
+              }}
+              className={`md-focus relative flex items-center rounded-md3-sm text-ui-sm transition-colors min-h-9 w-full gap-2.5 px-2.5 py-1.5 text-left max-md:min-h-11 ${moreNavOpen ? 'bg-dark-onSurface/[0.09] font-medium text-dark-onSurface' : 'text-dark-onSurfaceVariant hover:bg-dark-onSurface/[0.06] hover:text-dark-onSurface'}`}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="6.5" cy="6.5" r="3.5" />
+                <circle cx="17.5" cy="6.5" r="3.5" />
+                <circle cx="6.5" cy="17.5" r="3.5" />
+                <circle cx="17.5" cy="17.5" r="3.5" />
+              </svg>
+              <span>{d('sidebar.more')}</span>
+            </button>
+            {moreNavOpen && (
+              <div
+                role="menu"
+                aria-label={d('sidebar.more')}
+                className="mt-1 rounded-md3-md border border-dark-onSurfaceVariant/15 bg-dark-surfaceContainerHigh p-1 shadow-elevation-2"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreNavOpen(false)
+                    localOnly()
+                  }}
+                  className="md-focus flex min-h-9 w-full items-center gap-2.5 rounded-md3-sm px-2.5 py-1.5 text-left text-ui-sm text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer"
+                >
+                  <I name="folder-open" size={15} />
+                  <span>{t('demo.knowledgeLabel')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreNavOpen(false)
+                    localOnly()
+                  }}
+                  className="md-focus flex min-h-9 w-full items-center gap-2.5 rounded-md3-sm px-2.5 py-1.5 text-left text-ui-sm text-dark-onSurfaceVariant hover:bg-dark-surfaceContainer"
+                >
+                  <I name="calendar-clock" size={15} />
+                  <span>{d('scheduledTasks.title')}</span>
+                </button>
+              </div>
+            )}
           </nav>
           <div className="mx-3 shrink-0 border-t border-dark-onSurfaceVariant/10 pt-3 pb-2 pl-1 flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -586,10 +703,75 @@ export default function AppMockup({
               <span className="truncate">{d('project.unclassifiedGroup')}</span>
             </div>
           </div>
-          <div className="shrink-0 border-t border-dark-onSurfaceVariant/10 px-3 py-3 flex flex-col gap-1">
-            {navButton('globe', d('sidebar.remoteAccess'), localOnly, true)}
-            {navButton('settings', d('sidebar.settings'), localOnly, true)}
-            {navButton('user', d('sidebar.notLoggedIn'))}
+          <div className="relative shrink-0 border-t border-dark-onSurfaceVariant/10 px-3 py-3 flex flex-col gap-1">
+            <button
+              type="button"
+              data-sidebar-vibe
+              onClick={() => setMode('vibe')}
+              aria-pressed={isVibe}
+              aria-label={d('titlebar.vibeToggleAria')}
+              title={d('titlebar.vibeEnter')}
+              className="md-focus w-full flex min-h-9 items-center gap-2.5 px-3 py-2 max-md:min-h-11 rounded-md3-sm transition-colors text-ui-sm hover:bg-dark-surfaceContainerHigh text-dark-onSurfaceVariant"
+            >
+              <I name="sparkles" size={16} />
+              <span>{d('titlebar.vibeCompact')}</span>
+            </button>
+            <button
+              type="button"
+              data-sidebar-avatar
+              aria-haspopup="menu"
+              aria-expanded={avatarOpen}
+              onClick={() => {
+                setMoreNavOpen(false)
+                setAvatarOpen(!avatarOpen)
+              }}
+              aria-label={d('sidebar.notLoggedIn')}
+              className="md-focus w-full flex min-h-10 items-center gap-2.5 px-3 py-2 max-md:min-h-11 rounded-md3-sm hover:bg-dark-surfaceContainerHigh transition-colors text-ui-sm text-dark-onSurfaceVariant"
+            >
+              <I name="user" size={16} className="shrink-0" />
+              <span className="truncate">{d('sidebar.notLoggedIn')}</span>
+            </button>
+            {avatarOpen && (
+              <div
+                role="menu"
+                aria-label={d('sidebar.notLoggedIn')}
+                className="absolute bottom-full left-3 right-3 mb-2 z-40 rounded-md3-md border border-dark-onSurfaceVariant/15 bg-dark-surfaceDim p-1.5 text-dark-onSurface shadow-elevation-3"
+              >
+                <div className="flex w-full items-center gap-2.5 rounded-md3-sm px-2.5 py-2 text-left">
+                  <span className="w-8 h-8 rounded-full bg-dark-surfaceContainerHigh text-dark-onSurfaceVariant shrink-0 flex items-center justify-center" aria-hidden="true">
+                    <I name="user" size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-ui-sm font-medium">
+                    {d('sidebar.notLoggedIn')}
+                  </span>
+                </div>
+                <div className="my-1.5 border-t border-dark-onSurfaceVariant/10" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setAvatarOpen(false)
+                    localOnly()
+                  }}
+                  className="md-focus flex min-h-9 w-full items-center gap-2.5 rounded-md3-sm px-2.5 py-2 text-left text-ui-sm text-dark-onSurfaceVariant transition-colors hover:bg-dark-surfaceContainerHigh hover:text-dark-onSurface"
+                >
+                  <I name="globe" size={16} className="shrink-0" />
+                  <span>{d('sidebar.remoteAccess')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setAvatarOpen(false)
+                    localOnly()
+                  }}
+                  className="md-focus flex min-h-9 w-full items-center gap-2.5 rounded-md3-sm px-2.5 py-2 text-left text-ui-sm text-dark-onSurfaceVariant transition-colors hover:bg-dark-surfaceContainerHigh hover:text-dark-onSurface"
+                >
+                  <I name="settings" size={16} className="shrink-0" />
+                  <span>{d('sidebar.settings')}</span>
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -613,8 +795,17 @@ export default function AppMockup({
           </div>
         )}
         <div
-          className={`relative min-w-0 break-words text-sm leading-relaxed px-4 py-2.5 rounded-md3-md ${isVibe ? 'liquid-glass text-white' : 'bg-md-primaryContainer text-md-onPrimaryContainer'}`}
+          className={`relative isolate min-w-0 break-words text-sm leading-relaxed px-4 py-2.5 rounded-md3-md ${isVibe ? 'text-white' : 'bg-md-primaryContainer text-md-onPrimaryContainer'}`}
         >
+          {isVibe && (
+            <Glass
+              aria-hidden="true"
+              variant="regular"
+              data-glisse-refraction="off"
+              style={glassTint(glassTransparency)}
+              className="vibe-material vibe-material-bubble"
+            />
+          )}
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             {(original || plan) && (
               <span
@@ -770,8 +961,16 @@ export default function AppMockup({
         </button>
       </div>
       <div
-        className={`chat-input-box relative flex flex-col ${composerWidth} mx-auto ${isVibe ? 'rounded-[1.625rem] liquid-glass focus-within:border-white/40 transition-colors' : 'bg-dark-surfaceBright rounded-full border border-dark-onSurfaceVariant/15 shadow-elevation-1 focus-within:border-md-primary/40 transition-[border-color,box-shadow]'} px-2.5 py-1.5 gap-1`}
+        className={`chat-input-box relative flex flex-col ${composerWidth} mx-auto ${isVibe ? 'isolate rounded-[1.625rem] transition-colors' : 'bg-dark-surfaceBright rounded-full border border-dark-onSurfaceVariant/15 shadow-elevation-1 focus-within:border-md-primary/40 transition-[border-color,box-shadow]'} px-2.5 py-1.5 gap-1`}
       >
+        {isVibe && (
+          <Glass
+            aria-hidden="true"
+            variant="regular"
+            style={glassTint(glassTransparency)}
+            className="vibe-material vibe-material-composer"
+          />
+        )}
         {fixture.attachment && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -945,29 +1144,149 @@ export default function AppMockup({
     >
       <div className="product-demo-controls">
         <span className="product-demo-label">{t('demo.interactive')}</span>
-        <div
-          role="tablist"
-          aria-label={t('demo.scenarios')}
-          className="product-demo-scenarios"
-        >
-          {SCENARIOS.map((value, index) => (
+        <div className="demo-controls-right">
+          <div
+            role="tablist"
+            aria-label={t('demo.scenarios')}
+            className="product-demo-scenarios"
+          >
+            {SCENARIOS.map((value, index) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${value}`}
+                aria-controls={`${id}-preview`}
+                aria-selected={mode === value}
+                tabIndex={mode === value ? 0 : -1}
+                ref={(element) => {
+                  tabs.current[index] = element
+                }}
+                onClick={() => setMode(value)}
+                onKeyDown={(event) => tabKey(event, index)}
+              >
+                {t(`demo.${value}`)}
+              </button>
+            ))}
+          </div>
+          <div className="demo-theme-anchor" ref={themeAnchorRef}>
             <button
-              key={value}
               type="button"
-              role="tab"
-              id={`${id}-tab-${value}`}
-              aria-controls={`${id}-preview`}
-              aria-selected={mode === value}
-              tabIndex={mode === value ? 0 : -1}
-              ref={(element) => {
-                tabs.current[index] = element
-              }}
-              onClick={() => setMode(value)}
-              onKeyDown={(event) => tabKey(event, index)}
+              className="demo-theme-btn"
+              aria-expanded={themeOpen}
+              aria-haspopup="dialog"
+              data-demo-theme-toggle
+              onClick={() => setThemeOpen((open) => !open)}
             >
-              {t(`demo.${value}`)}
+              <I name="palette" size={15} />
+              <span>{t('demo.themePanelLabel')}</span>
+              <span
+                className="demo-theme-dot"
+                style={{ background: activeSwatches.primary }}
+                aria-hidden="true"
+              />
             </button>
-          ))}
+            {themeOpen && (
+              <div
+                className="demo-theme-popover"
+                role="dialog"
+                aria-label={t('demo.themePanelLabel')}
+              >
+                <div className="demo-theme-section-head">
+                  <span>{d('appearance.themeMode')}</span>
+                  <button
+                    type="button"
+                    className="demo-theme-reset"
+                    data-theme-reset
+                    onClick={() => {
+                      setDemoTheme('light')
+                      setColorScheme('classic')
+                      setCustomSeedColor(DEFAULT_CUSTOM_SEED)
+                    }}
+                  >
+                    {t('demo.themeReset')}
+                  </button>
+                </div>
+                <div
+                  className="demo-theme-modes"
+                  role="group"
+                  aria-label={d('appearance.themeMode')}
+                >
+                  {(['light', 'dark', 'system'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className="demo-theme-mode-btn"
+                      data-theme-mode={value}
+                      aria-pressed={demoTheme === value}
+                      onClick={() => setDemoTheme(value)}
+                    >
+                      {d(`appearance.${value}`)}
+                    </button>
+                  ))}
+                </div>
+                <div className="demo-theme-section-head demo-theme-colors-head">
+                  <span>{d('appearance.macaronTitle')}</span>
+                </div>
+                <p className="demo-theme-desc">{d('appearance.macaronDesc')}</p>
+                <div className="demo-theme-grid">
+                  {MACARON_PRESETS.map((preset) => {
+                    const sw = schemeSwatches(preset.seed)
+                    const selected = colorScheme === preset.id
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className="demo-theme-preset"
+                        data-color-scheme={preset.id}
+                        aria-pressed={selected}
+                        onClick={() => setColorScheme(preset.id)}
+                      >
+                        <span
+                          className="demo-theme-swatch"
+                          style={{
+                            background: `conic-gradient(${sw.primary} 0 33%, ${sw.secondary} 33% 66%, ${sw.tertiary} 66% 100%)`,
+                          }}
+                        >
+                          {selected && <I name="check" size={14} />}
+                        </span>
+                        <span className="demo-theme-name">
+                          {d('macaron.' + preset.id)}
+                        </span>
+                      </button>
+                    )
+                  })}
+                  <label
+                    className={`demo-theme-preset demo-theme-custom${colorScheme === 'custom' ? ' is-selected' : ''}`}
+                    title={d('appearance.customColor')}
+                  >
+                    <span
+                      className="demo-theme-swatch"
+                      style={{
+                        background: `conic-gradient(${customSwatches.primary} 0 33%, ${customSwatches.secondary} 33% 66%, ${customSwatches.tertiary} 66% 100%)`,
+                      }}
+                    >
+                      {colorScheme === 'custom' ? (
+                        <I name="check" size={14} />
+                      ) : (
+                        <I name="palette" size={12} />
+                      )}
+                    </span>
+                    <span className="demo-theme-name">{d('appearance.custom')}</span>
+                    <input
+                      type="color"
+                      value={customSeedColor}
+                      aria-label={d('appearance.customSeedAriaLabel')}
+                      onChange={(event) => {
+                        setCustomSeedColor(event.target.value)
+                        setColorScheme('custom')
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div
@@ -976,10 +1295,17 @@ export default function AppMockup({
         id={`${id}-preview`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${mode}`}
-        style={{ '--vibe-reading-opacity': (100 - glassTransparency) / 100 } as CSSProperties}
+        style={
+          {
+            ...themeVars,
+            '--vibe-reading-opacity': (100 - glassTransparency) / 100,
+            colorScheme: effectiveDark ? 'dark' : 'light',
+          } as CSSProperties
+        }
       >
         <div
-          className={`desktop-replica app-window relative flex h-full w-full overflow-hidden rounded-xl border border-dark-onSurfaceVariant/20 ${isVibe ? 'vibe-shell text-white' : 'bg-dark-surface text-dark-onSurface'}`}
+          data-theme={isVibe ? 'dark' : undefined}
+          className={`desktop-replica app-window relative flex h-full w-full overflow-hidden rounded-xl border ${isVibe ? 'vibe-shell text-white border-transparent' : 'bg-dark-surface text-dark-onSurface border-dark-onSurfaceVariant/20'}`}
         >
           {isVibe && (
             <div className="desktop-vibe-background" aria-hidden="true">
@@ -994,69 +1320,89 @@ export default function AppMockup({
           {!isVibe && <div className="desktop-sidebar">{sidebar}</div>}
           <div className="workspace-shell relative z-10 flex flex-1 flex-col min-h-0 min-w-0">
             {isVibe ? (
-              <header className="vibe-toolbar liquid-glass-strong">
-                <div className="vibe-toolbar-main">
-                  {iconButton(
-                    'panel-left',
-                    d('vibe.sessions'),
-                    () => setDrawer(!drawer),
-                    17,
-                    drawer,
-                  )}
-                  {iconButton('plus', d('sidebar.newChatAria'), newChat, 18)}
-                  {iconButton('search', d('shell.search'), () =>
-                    setSearchOpen(true),
-                  )}
-                  <span
-                    className="mx-1 h-5 border-l border-white/15"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-ui-xs font-medium tracking-widest text-white/50">
-                      <I name="sparkles" size={11} />
-                      VIBE
-                    </div>
-                    <h3 className="truncate text-ui-sm font-medium text-white/90">
-                      {title}
-                    </h3>
-                  </div>
-                </div>
-                <div className="vibe-toolbar-actions">
-                  {iconButton('music-2', d('vibe.music'), localOnly, 17)}
-                  {iconButton(
-                    'panel-right',
-                    d('titlebar.toggleWorkbench'),
-                    () => setWorkbench(!workbench),
-                    17,
-                    workbench,
-                  )}
-                  {iconButton(
-                    'settings-2',
-                    d('vibe.customize'),
-                    () => setCustomize(true),
-                    17,
-                  )}
-                  {iconButton(
-                    'ellipsis',
-                    d('vibe.moreActions'),
-                    () => setMore(!more),
-                    18,
-                  )}
-                  <div className="ml-1 flex items-center border-l border-white/15 pl-1 desktop-window-controls">
-                    {iconButton(
-                      'minus',
-                      d('titlebar.windowMinimize'),
-                      localOnly,
-                    )}
-                    {iconButton(
-                      'square',
-                      d('titlebar.windowMaximize'),
-                      localOnly,
-                      14,
-                    )}
-                    {iconButton('x', d('titlebar.windowClose'), localOnly, 17)}
-                  </div>
-                </div>
+              <header className="vibe-toolbar">
+                <Toolbar
+                  aria-label="VIBE"
+                  className="vibe-toolbar-main"
+                  items={[
+                    [
+                      {
+                        label: d('vibe.sessions'),
+                        icon: <I name="panel-left" size={17} />,
+                        onSelect: () => setDrawer(!drawer),
+                        pressed: drawer,
+                      },
+                      {
+                        label: d('sidebar.newChatAria'),
+                        icon: <I name="plus" size={18} />,
+                        onSelect: newChat,
+                      },
+                      {
+                        label: d('shell.search'),
+                        icon: <I name="search" size={16} />,
+                        onSelect: () => setSearchOpen(true),
+                      },
+                    ],
+                    <ToolbarTitle
+                      title={<span title={title}>{title}</span>}
+                      subtitle="VIBE"
+                      className="vibe-title"
+                    />,
+                    'spacer',
+                    <GlisseButton
+                      type="button"
+                      onClick={localOnly}
+                      icon={<I name="music-2" size={17} />}
+                      aria-label={d('vibe.music')}
+                      title={d('vibe.music')}
+                    />,
+                    [
+                      {
+                        label: d('titlebar.toggleWorkbench'),
+                        icon: <I name="panel-right" size={17} />,
+                        onSelect: () => setWorkbench(!workbench),
+                        pressed: workbench,
+                      },
+                      {
+                        label: d('vibe.customize'),
+                        icon: <I name="settings-2" size={17} />,
+                        onSelect: () => setCustomize(true),
+                        pressed: customize,
+                      },
+                    ],
+                    <GlisseButton
+                      type="button"
+                      onClick={() => setMore(!more)}
+                      icon={<I name="ellipsis" size={18} />}
+                      aria-label={d('vibe.moreActions')}
+                    />,
+                    <GlisseButton
+                      type="button"
+                      className="vibe-exit"
+                      onClick={() => setMode('work')}
+                      icon={<I name="log-out" size={17} />}
+                    >
+                      {d('vibe.exit')}
+                    </GlisseButton>,
+                    [
+                      {
+                        label: d('titlebar.windowMinimize'),
+                        icon: <I name="minus" size={16} />,
+                        onSelect: localOnly,
+                      },
+                      {
+                        label: d('titlebar.windowMaximize'),
+                        icon: <I name="square" size={14} />,
+                        onSelect: localOnly,
+                      },
+                      {
+                        label: d('titlebar.windowClose'),
+                        icon: <I name="x" size={16} />,
+                        onSelect: localOnly,
+                      },
+                    ],
+                  ]}
+                />
               </header>
             ) : (
               <div
@@ -1088,17 +1434,6 @@ export default function AppMockup({
                   <span className="mr-1 hidden md:block rounded-md3-xs bg-dark-surfaceContainerHigh px-1.5 py-0.5 text-xs text-dark-onSurfaceVariant">
                     v4.5.0
                   </span>
-                  <button
-                    type="button"
-                    aria-label={d('titlebar.vibeToggleAria')}
-                    onClick={() => setMode('vibe')}
-                    className="md-focus h-8 max-md:h-11 max-md:w-11 flex shrink-0 items-center justify-center gap-1.5 px-2 rounded-md3-sm text-dark-onSurfaceVariant hover:bg-dark-surfaceContainerHigh transition-colors"
-                  >
-                    <I name="sparkles" size={15} />
-                    <span className="hidden lg:inline text-ui-xs font-medium whitespace-nowrap">
-                      {d('titlebar.vibeCompact')}
-                    </span>
-                  </button>
                   <div className="relative mr-2 desktop-context">
                     <button
                       type="button"
@@ -1687,10 +2022,17 @@ export default function AppMockup({
         {customize && (
           <dialog
             ref={customizeRef}
-            className="desktop-customize liquid-glass-strong overflow-y-auto"
+            className="desktop-customize isolate overflow-y-auto"
+            data-theme="dark"
             aria-labelledby={`${id}-customize-title`}
             onCancel={(event) => cancelDialog(event, () => setCustomize(false))}
           >
+            <Glass
+              aria-hidden="true"
+              variant="regular"
+              style={glassTint(glassTransparency)}
+              className="vibe-material vibe-material-panel"
+            />
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 p-5">
               <div className="min-w-0">
                 <h2

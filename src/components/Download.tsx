@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useI18n } from '../i18n'
-import { PRODUCT_RELEASE, formatAssetSize, REPO_URL, type DownloadPlatform } from '../lib/releases'
+import { PRODUCT_RELEASE, formatAssetSize, installerHref, REPO_URL, type DownloadPlatform } from '../lib/releases'
 import { GithubIcon, Icon } from './Icons'
 import '../styles/download.css'
 import { WEBUI_URL } from './Remote'
@@ -11,13 +12,16 @@ function PlatformMark({ name }: { name: 'windows' | 'mac' | 'linux' }) {
 
 export default function Download() {
   const { t, lang } = useI18n()
+  // Auto-select the China mirror in Chinese UI; manual choice applies to the active language.
+  const [manualProxy, setManualProxy] = useState<{ lang: string; value: boolean } | null>(null)
+  const useProxy = manualProxy && manualProxy.lang === lang ? manualProxy.value : lang === 'zh'
   const release = PRODUCT_RELEASE
   const ready = release.assets.length > 0
   const sourceBuildUrl = `${REPO_URL}/blob/main/${lang === 'zh' ? 'README.md#从源码构建' : 'README.en.md#build-from-source'}`
   const assetLink = (platform: DownloadPlatform, label: string) => {
     const asset = release.assets.find((item) => item.platform === platform)
     if (!asset) return <a className="download-asset download-asset-unavailable" href={release.url} aria-label={`${label} · ${t('download.archUnavailable')}`}><span>{label}<small>{t('download.archUnavailable')}</small></span><Icon name="arrow-right" size={17} /></a>
-    return <a className="download-asset" data-platform={platform} href={asset.url} aria-label={`${label} · ${release.tag} · ${t('download.official')}`}><span>{label}</span><span className="download-asset-meta">{formatAssetSize(asset.bytes)}<Icon name="download" size={17} /></span></a>
+    return <a className="download-asset" data-platform={platform} href={installerHref(asset.url, useProxy)} aria-label={`${label} · ${release.tag} · ${useProxy ? t('download.proxyLabel') : t('download.official')}`}><span>{label}</span><span className="download-asset-meta">{formatAssetSize(asset.bytes)}<Icon name="download" size={17} /></span></a>
   }
   const platforms: Array<{ key: 'windows' | 'mac' | 'linux'; detail: string; links: Array<[DownloadPlatform, string]> }> = [
     { key: 'windows', detail: 'windowsDetail', links: [['windows', 'windowsDownload']] },
@@ -30,6 +34,10 @@ export default function Download() {
       <div className={`download-status ${ready ? 'download-status-ready' : 'download-status-pending'}`} role="status">
         <div className="download-status-main"><span className="download-status-dot" aria-hidden="true" /><div><span>{t(ready ? 'download.current' : 'download.pending')}</span> <strong>{release.tag}</strong><p>{t(ready ? 'download.checked' : 'download.pendingNote')}</p></div></div>
         <a href={release.url} target="_blank" rel="noreferrer">{t('download.viewRelease')}<Icon name="arrow-right" size={15} /></a>
+      </div>
+      <div className="download-proxy-bar">
+        <div className="download-proxy-info"><span>{t('download.proxyLabel')}</span><p>{t('download.proxyHint')}</p></div>
+        <button type="button" className="download-proxy-toggle" data-download-proxy-toggle aria-pressed={useProxy} onClick={() => setManualProxy({ lang, value: !useProxy })}><span className="download-proxy-dot" aria-hidden="true" />{t(useProxy ? 'download.proxyOn' : 'download.proxyOff')}</button>
       </div>
       <div className="download-platform-grid">
         {platforms.map((platform) => {

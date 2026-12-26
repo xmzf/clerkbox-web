@@ -1,6 +1,11 @@
 export const PRODUCT_VERSION = '4.5.0'
 export const REPO_URL = 'https://github.com/XMZF-vAI/clerkbox'
 export const RELEASE_TAG = `v${PRODUCT_VERSION}`
+export const GH_PROXY_PREFIX = 'https://gh-proxy.com/'
+/** Prefix verified GitHub release URLs with the gh-proxy mirror when acceleration is enabled. */
+export function installerHref(url: string, proxy: boolean): string {
+  return proxy ? `${GH_PROXY_PREFIX}${url}` : url
+}
 export const RELEASES_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`
 export const RELEASE_API_URL = `https://api.github.com/repos/XMZF-vAI/clerkbox/releases/tags/${RELEASE_TAG}`
 

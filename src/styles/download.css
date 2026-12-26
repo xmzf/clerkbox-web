@@ -59,3 +59,13 @@
   .download-status > a { margin-left: 17px; }
 }
 @media (max-width: 420px) { .download-platform-actions { grid-template-columns: 1fr; } }
+
+.download-proxy-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 16px; margin: 0 0 20px; border: 1px solid var(--line, #dedbd4); border-radius: 12px; background: var(--paper, #fffefa); }
+.download-proxy-info { min-width: 0; }
+.download-proxy-info > span { font-size: 13px; font-weight: 600; color: var(--ink, #211d29); }
+.download-proxy-info p { margin: 2px 0 0; font-size: 12px; color: var(--muted, #65616d); }
+.download-proxy-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line, #dedbd4); border-radius: 999px; background: transparent; color: var(--ink, #211d29); font: 12px/1.3 var(--sans); cursor: pointer; white-space: nowrap; transition: border-color .2s ease, background .2s ease; }
+.download-proxy-toggle:hover { border-color: var(--accent, #6b49d8); }
+.download-proxy-toggle[aria-pressed='true'] { border-color: var(--accent, #6b49d8); background: #eee9fa; color: var(--accent, #6b49d8); }
+.download-proxy-dot { width: 7px; height: 7px; border-radius: 50%; background: #9c97a6; }
+.download-proxy-toggle[aria-pressed='true'] .download-proxy-dot { background: #1f9d55; }

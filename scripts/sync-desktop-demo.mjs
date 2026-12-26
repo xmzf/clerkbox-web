@@ -64,6 +64,15 @@ const groups = {
     'plugins',
     'more',
   ],
+  macaron: [
+    'classic',
+    'sakura',
+    'mint',
+    'lavender',
+    'sky',
+    'peach',
+    'cream',
+  ],
   project: [
     'sectionTitle',
     'newProject',
@@ -212,6 +221,23 @@ for (const [language, file] of [
       result[group][key] = dictionary[group][key]
     }
   }
+  result.appearance = Object.fromEntries(
+    [
+      'themeMode',
+      'light',
+      'dark',
+      'system',
+      'macaronTitle',
+      'macaronDesc',
+      'custom',
+      'customColor',
+      'customSeedAriaLabel',
+    ].map((key) => {
+      const value = dictionary.settings?.appearance?.[key]
+      if (typeof value !== 'string') throw new Error('Missing appearance.' + key)
+      return [key, value]
+    }),
+  )
   result.chat.rewind = Object.fromEntries(
     rewinds.map((key) => [key, dictionary.chat.rewind[key]]),
   )
@@ -320,6 +346,9 @@ const icons = [
   'corner-down-left',
   'pin',
   'mic',
+  'palette',
+  'square-pen',
+  'puzzle',
 ]
 const iconNodes = {}
 for (const icon of icons) {

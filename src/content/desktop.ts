@@ -31,6 +31,15 @@ export const desktopCopy = {
       "plugins": "插件",
       "more": "更多"
     },
+    "macaron": {
+      "classic": "经典灰",
+      "sakura": "樱花粉",
+      "mint": "薄荷绿",
+      "lavender": "薰衣草紫",
+      "sky": "天空蓝",
+      "peach": "蜜桃橙",
+      "cream": "奶油黄"
+    },
     "project": {
       "sectionTitle": "项目",
       "newProject": "新建项目",
@@ -171,6 +180,17 @@ export const desktopCopy = {
         "withFiles": "同时恢复从这条消息起改动的文件",
         "draftConflict": "本会话已有未发送的草稿，请先发送或清空草稿，再撤回消息，以免覆盖现有内容。"
       }
+    },
+    "appearance": {
+      "themeMode": "主题模式",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统",
+      "macaronTitle": "马卡龙色系",
+      "macaronDesc": "MD3 动态色彩：从种子色生成整套界面配色",
+      "custom": "自定义",
+      "customColor": "自定义颜色",
+      "customSeedAriaLabel": "自定义种子色"
     }
   },
   "en": {
@@ -203,6 +223,15 @@ export const desktopCopy = {
       "startChat": "New chat",
       "plugins": "Plugins",
       "more": "More"
+    },
+    "macaron": {
+      "classic": "Classic Gray",
+      "sakura": "Sakura Pink",
+      "mint": "Mint Green",
+      "lavender": "Lavender",
+      "sky": "Sky Blue",
+      "peach": "Peach Orange",
+      "cream": "Cream Yellow"
     },
     "project": {
       "sectionTitle": "Projects",
@@ -344,6 +373,17 @@ export const desktopCopy = {
         "withFiles": "Also restore files changed from this message onward",
         "draftConflict": "This chat already has an unsent draft. Send or clear it before recalling so your draft is preserved."
       }
+    },
+    "appearance": {
+      "themeMode": "Theme mode",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Follow system",
+      "macaronTitle": "Macaron palette",
+      "macaronDesc": "MD3 dynamic color: generates a full UI palette from a seed color",
+      "custom": "Custom",
+      "customColor": "Custom color",
+      "customSeedAriaLabel": "Custom seed color"
     }
   }
 } as const

@@ -10,6 +10,7 @@ const server = await createServer({
   configFile: false,
   server: { middlewareMode: true, ws: false, watch: null },
   appType: 'custom',
+  ssr: { noExternal: ['@material/material-color-utilities'] },
 })
 try {
   const { renderHomepage, structuredData } = await server.ssrLoadModule('/src/prerender.tsx')
